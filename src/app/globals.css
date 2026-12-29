@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "@fontsource-variable/noto-sans/wght.css";
+@import "@fontsource-variable/noto-serif/wght.css";
+
+@theme {
+  --font-sans: "Noto Sans Variable", system-ui, sans-serif;
+  --font-serif: "Noto Serif Variable", Georgia, serif;
+  --color-ink: #050b14;
+  --color-panel: #0b1320;
+  --color-accent: #2f74ff;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-ink);
+  color: #fff;
+  overflow: hidden;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid #8fb4ff;
+  outline-offset: 3px;
+}
+
+/* Tanlangan matn. Boshqa joylarda (tugma, yozuv) tanlash kerak emas. */
+::selection {
+  background: rgb(47 116 255 / 0.55);
+  color: #fff;
+}
+
+/* Slider: chap tomoni ko'k. --fill qiymati komponentdan keladi. */
+.slider {
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 9px;
+  background: linear-gradient(to right, var(--color-accent) var(--fill), rgb(255 255 255 / 0.18) var(--fill));
+}
+.slider::-moz-range-track {
+  height: 3px;
+  border-radius: 9px;
+  background: linear-gradient(to right, var(--color-accent) var(--fill), rgb(255 255 255 / 0.18) var(--fill));
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb, 16px);
+  height: var(--thumb, 16px);
+  margin-top: calc((3px - var(--thumb, 16px)) / 2);
+  border-radius: 50%;
+  background: #fff;
+}
+.slider::-moz-range-thumb {
+  width: var(--thumb, 16px);
+  height: var(--thumb, 16px);
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* Telefonda slider'ni barmoq bilan ushlash oson bo'lsin. */
+@media (max-width: 639px), (pointer: coarse) {
+  .slider {
+    height: 40px;
+  }
+  .slider::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: calc((3px - 20px) / 2);
+  }
+  .slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@utility appear {
+  animation: appear 700ms ease-out;
+}
+
+/* O'tilgan abzas orqasidagi bir zumlik yorug'lik. */
+.landed {
+  position: absolute;
+  inset-inline: -0.6em;
+  bottom: -0.3em;
+  border-radius: 0.6em;
+  background: rgb(143 180 255 / 0.3);
+  opacity: 0;
+  z-index: -1;
+  animation: landed 2.2s ease-out;
+}
+@keyframes landed {
+  0%,
+  45% {
+    opacity: 1;
+  }
+}
+
+/* Matn tepada va pastda tugmalar ostiga silliq singib ketadi. */
+.text-stage {
+  --under-controls: 72px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 56px,
+    #000 130px,
+    #000 calc(100% - var(--under-controls) - 90px),
+    transparent calc(100% - var(--under-controls))
+  );
+}
+@media (max-width: 639px) {
+  .text-stage {
+    --under-controls: 128px;
+  }
+}
+/* Yonboshlagan telefon: joy kam, matn tugmalar ostidan ham ko'rinib tursin. */
+@media (max-height: 520px) {
+  .text-stage {
+    --under-controls: 10px;
+  }
+}
+
+/* Qora shisha: oyna va menyular orqasidan yomg'ir ko'rinib turadi.
+   Xiralashtirish ishlamaydigan brauzerda deyarli yaxlit rang qoladi, matn doim o'qiladi. */
+.glass {
+  --see: 68%; /* panel rangining quyuqligi */
+  --blur: 12px;
+  background: rgb(11 19 32 / 0.94);
+}
+dialog.glass {
+  --see: 32%;
+  --blur: 3px;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: color-mix(in srgb, var(--color-panel) var(--see), transparent);
+      -webkit-backdrop-filter: blur(var(--blur));
+      backdrop-filter: blur(var(--blur));
+    }
+  }
+}
+
+dialog::backdrop {
+  background: rgb(3 7 13 / 0.2);
+}
+/* Oyna ochiqligida orqadagi matn va tugmalar xiralashadi: shisha ortida faqat yomg'ir ko'rinsin. */
+main:has(dialog[open]) .behind-sheet {
+  opacity: 0.08;
+}
+/* Matn sal ko'proq ko'rinadi: shrift va kenglik o'zgarganini sozlamalardan chiqmay ko'rish mumkin. */
+main:has(dialog[open]) .text-stage {
+  opacity: 0.2;
+}
+dialog[open] {
+  animation: appear 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
