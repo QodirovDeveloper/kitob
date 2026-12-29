@@ -133,10 +133,12 @@ export function useAutoScroll({ segments, startOffset, playing, speed, layoutKey
 
   useEffect(() => {
     let frame = 0;
-    let last = performance.now();
+    // Birinchi kadr vaqti `performance.now()` dan orqada bo'lishi mumkin (sekin kompyuterda ancha).
+    // Shuning uchun hisob birinchi kadrdan boshlanadi: aks holda matn pauza paytida orqaga sakraydi.
+    let last: number | null = null;
 
     const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000); // varaq yashirilib qaytsa, matn sakramasin
+      const dt = Math.min(0.1, (now - (last ?? now)) / 1000); // varaq yashirilib qaytsa, matn sakramasin
       last = now;
       frame = requestAnimationFrame(tick);
 
