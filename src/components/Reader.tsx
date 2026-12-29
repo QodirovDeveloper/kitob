@@ -197,7 +197,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
       </div>
 
       {notice && !isBusy && !selected && (
-        <p key={notice.at} role="status" className="appear pointer-events-none absolute inset-x-6 bottom-36 mx-auto w-fit max-w-sm rounded-[4px] glass px-4 py-2.5 text-center text-[15px] text-paper/90 sm:bottom-28">
+        <p key={notice.at} role="status" className="appear pointer-events-none absolute inset-x-6 bottom-36 mx-auto w-fit max-w-md rounded-[4px] glass px-5 py-2.5 text-center text-balance text-[15px] text-paper/90 sm:bottom-28">
           {notice.text}
         </p>
       )}

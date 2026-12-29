@@ -58,6 +58,7 @@ const uz = {
   pickColor: "Belgilash uchun rang tanla",
   changeColor: "Rangini oʻzgartirish",
   note: "Eslatma",
+  noteAdd: "Eslatma yozish",
   noteText: "Fikringni yoz",
   save: "Saqlash",
   sleep: "Oʻzi oʻchsin",
@@ -101,7 +102,7 @@ const uz = {
     ["Yoqqan gapni belgilash", "Soʻz ustida barmogʻingni bosib tur, keyin rang tanla. Eslatma ham yozsa boʻladi."],
   ],
   tipsMouse: [
-    ["Toʻxtatish va davom etish", "Ekranga bir marta bos yoki klaviaturadagi uzun tugmani (Space) bos."],
+    ["Toʻxtatish va davom etish", "Sichqoncha bilan matnni bir marta bos yoki klaviaturadagi uzun tugmani (Space) bos."],
     ["Tugmalar yashirinsa", "Sichqonchani qimirlatsang, qaytib chiqadi."],
     ["Yoqqan gapni belgilash", "Sichqonchani bosib turib gap ustidan yurgiz, keyin rang tanla. Eslatma ham yozsa boʻladi."],
   ],
@@ -173,6 +174,7 @@ const en: typeof uz = {
   pickColor: "Choose a colour to mark it",
   changeColor: "Change the colour",
   note: "Note",
+  noteAdd: "Write a note",
   noteText: "Write your thought",
   save: "Save",
   sleep: "Switch off by itself",
@@ -214,7 +216,7 @@ const en: typeof uz = {
     ["Mark a sentence you like", "Hold your finger on a word, then choose a colour. You can write a note too."],
   ],
   tipsMouse: [
-    ["Pause and go on", "Click the screen once, or press the long key (Space) on the keyboard."],
+    ["Pause and go on", "Click the text once, or press the long key (Space) on the keyboard."],
     ["When the buttons hide", "Move the mouse and they come back."],
     ["Mark a sentence you like", "Hold the mouse button and move over the sentence, then choose a colour. You can write a note too."],
   ],

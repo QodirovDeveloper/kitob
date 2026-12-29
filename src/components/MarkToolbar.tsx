@@ -23,7 +23,7 @@ type Props = {
   onRemove: () => void;
 };
 
-const WIDTH = 256;
+const WIDTH = 280;
 const HEIGHT = 136;
 
 /** Tanlangan matn yonida chiqadigan kichik panel: rang va eslatma. */
@@ -39,7 +39,7 @@ export function MarkToolbar({ anchor, mark, onColor, onNote, onRemove }: Props) 
         <Colors current={mark?.color} onColor={onColor} />
       </div>
       <div className="mt-1 flex gap-2">
-        <Action icon={<MessageSquareText />} name={t.note} onClick={onNote} />
+        <Action icon={<MessageSquareText />} name={mark?.note ? t.note : t.noteAdd} onClick={onNote} />
         {mark && <Action icon={<Trash2 />} name={t.remove} onClick={onRemove} />}
       </div>
     </>

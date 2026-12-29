@@ -23,6 +23,7 @@ Production: `npm run build`, keyin `npm start`. Tekshirish: `npm run lint` va `n
 | `src/components/Reader.tsx` | O'qish ekrani |
 | `src/components/Controls.tsx` | Pastdagi ingichka boshqaruv qatori |
 | `src/components/BookSheet.tsx` | Mundarija, belgilar ro'yxati va qidiruv |
+| `src/components/HelpSheet.tsx` | Birinchi kitobda chiqadigan uchta maslahat, keyin "Yordam" tugmasida |
 | `src/components/MarkToolbar.tsx` | So'z tanlanganda chiqadigan panel: rang va eslatma |
 | `src/components/Backdrop.tsx` | Fon: video (ochilmasa, uning rasmi) yoki bir xil rang |
 | `src/hooks/useAutoScroll.ts` | Matnni yurgizish, pauza, surish, o'tish |

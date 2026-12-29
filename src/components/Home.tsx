@@ -61,6 +61,14 @@ export function Home({ onOpen, onInteract }: Props) {
     else void refresh();
   };
 
+  /** Namuna bir marta saqlanadi: qayta bosilsa, ro'yxatda ikkinchisi paydo bo'lmaydi. */
+  const openSample = () => {
+    const saved = books.find((book) => book.source === "text" && book.title === SAMPLE_TITLE);
+    if (saved) return void openSaved(saved.id);
+    onInteract();
+    void add(parseText(SAMPLE_TEXT, SAMPLE_TITLE), "text");
+  };
+
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
     setDragging(false);
@@ -97,7 +105,7 @@ export function Home({ onOpen, onInteract }: Props) {
         <div className={`grid flex-1 content-start gap-x-24 gap-y-12 pt-[8vh] sm:content-center sm:py-10 ${books.length > 0 ? "lg:grid-cols-2 lg:items-center" : ""}`}>
           <section>
             <h1 className="max-w-[14ch] font-serif text-[42px] leading-[1.1] text-balance sm:text-6xl">{t.tagline}</h1>
-            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-paper/85">{t.intro}</p>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-balance text-paper/85">{t.intro}</p>
             {loading ? (
               <div role="status" className="mt-9 flex items-center gap-3 text-base">
                 <Loader2 className="size-5 shrink-0 animate-spin" />
@@ -116,10 +124,7 @@ export function Home({ onOpen, onInteract }: Props) {
                   <TextButton
                     name={t.sampleButton}
                     hint={t.sampleHint}
-                    onClick={() => {
-                      onInteract();
-                      void add(parseText(SAMPLE_TEXT, SAMPLE_TITLE), "text");
-                    }}
+                    onClick={openSample}
                   />
                   <TextButton name={t.pasteButton} hint={t.pasteHint} onClick={() => setSheet("paste")} />
                 </div>
@@ -147,7 +152,7 @@ export function Home({ onOpen, onInteract }: Props) {
             <section className="min-w-0">
               <h2 className="font-serif text-2xl">{t.library}</h2>
               <p className="mt-1 pb-4 text-[15px] text-paper/70">{t.libraryHint}</p>
-              <ul>
+              <ul className="border-t border-paper/20">
                 {books.map((book) => (
                   <BookRow key={book.id} book={book} onOpen={() => openSaved(book.id)} onDelete={() => deleteBook(book.id).then(refresh)} />
                 ))}
@@ -181,9 +186,9 @@ function BookRow({ book, onOpen, onDelete }: { book: BookInfo; onOpen: () => voi
   const percent = Math.round(getProgress(book.id)?.percent ?? 0);
 
   return (
-    <li className="relative flex items-center gap-1 border-t border-paper/20">
-      {/* Qator ustidagi chiziq qancha o'qilganini ham ko'rsatadi. */}
-      <span className="absolute -top-px left-0 h-px bg-mist" style={{ width: `${percent}%` }} aria-hidden="true" />
+    <li className="relative flex items-center gap-1 border-b border-paper/20">
+      {/* Qator ostidagi chiziq qancha o'qilganini ham ko'rsatadi. */}
+      <span className="absolute -bottom-px left-0 h-px bg-mist" style={{ width: `${percent}%` }} aria-hidden="true" />
       <button type="button" onClick={onOpen} className="group min-w-0 flex-1 py-3.5 text-left">
         <span className="block truncate font-serif text-xl text-paper/90 transition group-hover:text-paper">{book.title}</span>
         <span className="mt-0.5 block text-[15px] text-paper/65 tabular-nums">
