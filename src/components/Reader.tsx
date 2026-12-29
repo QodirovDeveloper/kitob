@@ -198,14 +198,14 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
 
       <header className={`absolute inset-x-0 top-0 flex items-center select-none px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 ${chrome}`}>
         {isPhone ? (
-          <button type="button" onClick={onClose} aria-label={t.home} className="-ml-1 flex h-11 items-center gap-1 rounded-full pr-3 text-[15px] text-white/85 active:bg-white/10">
-            <ChevronLeft className="size-6" />
+          <button type="button" onClick={onClose} aria-label={t.home} className="-ml-1 flex h-11 items-center gap-0.5 rounded-full pr-3 text-sm text-white/85 active:bg-white/10">
+            <ChevronLeft className="size-5" />
             {t.library}
           </button>
         ) : (
           <Brand label={t.home} onClick={onClose} />
         )}
-        <div className="ml-auto flex gap-1 max-sm:gap-0">
+        <div className="ml-auto flex gap-1">
           <IconButton label={t.bookmark} aria-pressed={hasBookmark} onClick={() => toggleBookmark(segments[active])}>
             <Bookmark className={hasBookmark ? "text-[#f5cf5b]" : ""} fill={hasBookmark ? "currentColor" : "none"} />
           </IconButton>
@@ -382,7 +382,7 @@ function FirstTip({ text }: { text: string }) {
   }, [visible]);
   if (!visible) return null;
   return (
-    <p role="status" className="behind-sheet appear pointer-events-none absolute inset-x-6 bottom-36 mx-auto w-fit max-w-sm rounded-2xl glass px-4 py-2.5 text-center text-sm text-white/90 sm:bottom-20">
+    <p role="status" className="behind-sheet appear pointer-events-none absolute inset-x-6 bottom-32 mx-auto w-fit max-w-sm rounded-2xl glass px-4 py-2.5 text-center text-sm text-white/90 sm:bottom-20">
       {text}
     </p>
   );

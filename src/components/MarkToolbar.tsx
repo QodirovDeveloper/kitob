@@ -105,16 +105,16 @@ function Colors({ current, onColor }: { current?: Color; onColor: (color: Color)
       aria-pressed={current === color}
       title={t.colors[color]}
       onClick={() => onColor(color)}
-      className="grid size-9 place-items-center rounded-full hover:bg-white/10 max-sm:h-12 max-sm:w-14 pointer-coarse:size-11"
+      className="grid size-9 place-items-center rounded-full hover:bg-white/10 max-sm:h-11 max-sm:w-12 sm:pointer-coarse:size-11"
     >
-      <span className={`size-5 rounded-full max-sm:size-7 ${SWATCH[color]} ${current === color ? "ring-2 ring-white ring-offset-2 ring-offset-panel" : ""}`} />
+      <span className={`size-5 rounded-full max-sm:size-6 ${SWATCH[color]} ${current === color ? "ring-2 ring-white ring-offset-2 ring-offset-panel" : ""}`} />
     </button>
   ));
 }
 
 function Action({ icon, name, onClick }: { icon: ReactNode; name: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-white/8 text-sm active:bg-white/20 [&_svg]:size-[18px]">
+    <button type="button" onClick={onClick} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white/8 text-[13px] active:bg-white/20 [&_svg]:size-4">
       {icon}
       {name}
     </button>

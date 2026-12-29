@@ -64,7 +64,7 @@ function PhoneControls(props: Props) {
         <NamedButton name={t.backShort} onClick={() => props.onSkip(-1)}>
           <Rewind fill="currentColor" />
         </NamedButton>
-        <PlayButton {...props} className="mx-auto size-14! [&_svg]:size-6!" />
+        <PlayButton {...props} className="mx-auto size-[46px]! [&_svg]:size-5!" />
         <NamedButton name={t.forwardShort} onClick={() => props.onSkip(1)}>
           <FastForward fill="currentColor" />
         </NamedButton>
@@ -102,11 +102,11 @@ function NamedButton({ name, children, ...props }: NamedButtonProps) {
   return (
     <button
       type="button"
-      className="flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-white/85 active:bg-white/10 [&_svg]:size-[21px]"
+      className="flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-white/85 active:bg-white/10 [&_svg]:size-[18px]"
       {...props}
     >
-      <span className="grid h-6 place-items-center">{children}</span>
-      <span className="text-xs text-white/65">{name}</span>
+      <span className="grid h-5 place-items-center">{children}</span>
+      <span className="text-[11px] text-white/70">{name}</span>
     </button>
   );
 }
@@ -118,7 +118,7 @@ function SpeedMenu() {
       title={t.speed}
       name={t.speedShort}
       label={`${t.speed}: ${formatSpeed(speed)}`}
-      button={<span className="text-[13px] tabular-nums max-sm:text-base max-sm:font-medium">{formatSpeed(speed)}</span>}
+      button={<span className="text-[13px] tabular-nums max-sm:text-sm max-sm:font-medium">{formatSpeed(speed)}</span>}
     >
       {(close) => (
         <div role="menu" aria-label={t.speed} className="w-20 max-sm:grid max-sm:w-full max-sm:grid-cols-4 max-sm:gap-2">
@@ -132,7 +132,7 @@ function SpeedMenu() {
                 updateSettings({ speed: value });
                 close();
               }}
-              className={`block h-9 w-full rounded-lg text-center text-[13px] tabular-nums hover:bg-white/10 max-sm:h-12 max-sm:rounded-xl max-sm:text-base ${value === speed ? "font-semibold text-white max-sm:bg-accent" : "text-white/65 max-sm:bg-white/8 max-sm:text-white/85"}`}
+              className={`block h-9 w-full rounded-lg text-center text-[13px] tabular-nums hover:bg-white/10 max-sm:h-11 max-sm:rounded-xl max-sm:text-[15px] ${value === speed ? "font-semibold text-white max-sm:bg-accent" : "text-white/65 max-sm:bg-white/8 max-sm:text-white/85"}`}
             >
               {formatSpeed(value)}
             </button>
@@ -168,7 +168,7 @@ export function RainMenu({ sleepMinutes, onSleep }: Pick<Props, "sleepMinutes" |
                 type="button"
                 aria-label={`${t.sleep}: ${minutes || t.off}`}
                 onClick={() => onSleep(minutes)}
-                className="h-9 min-w-11 rounded-lg bg-white/8 px-2 text-[13px] tabular-nums hover:bg-white/20 max-sm:h-12 max-sm:rounded-xl max-sm:text-base"
+                className="h-9 min-w-11 rounded-lg bg-white/8 px-2 text-[13px] tabular-nums hover:bg-white/20 max-sm:h-11 max-sm:rounded-xl max-sm:text-[15px]"
               >
                 {minutes || t.off}
               </button>

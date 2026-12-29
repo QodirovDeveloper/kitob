@@ -5,14 +5,14 @@ import { useLayoutEffect, useRef, type ButtonHTMLAttributes, type CSSProperties,
 
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { label: string };
 
-/** Kompyuterda 36px, telefon va planshetda 44px: barmoq adashmaydi. */
+/** Kompyuterda 36px, telefonda 40px, planshetda 44px. Bosiladigan joyi har tomonga yana 4px keng: barmoq adashmaydi. */
 export function IconButton({ label, className = "", children, ...props }: IconButtonProps) {
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
-      className={`relative grid size-9 shrink-0 place-items-center rounded-full text-white/80 transition before:absolute before:-inset-1 hover:bg-white/10 hover:text-white active:scale-95 max-sm:size-11 pointer-coarse:size-11 [&_svg]:size-[18px] max-sm:[&_svg]:size-[21px] ${className}`}
+      className={`relative grid size-9 shrink-0 place-items-center rounded-full text-white/80 transition before:absolute before:-inset-1 hover:bg-white/10 hover:text-white active:scale-95 max-sm:size-10 sm:pointer-coarse:size-11 [&_svg]:size-[18px] max-sm:[&_svg]:size-[19px] ${className}`}
       {...props}
     >
       {children}
@@ -125,7 +125,7 @@ export function Choice<T extends string>({ value, options, onChange, stretch = f
           type="button"
           aria-pressed={id === value}
           onClick={() => onChange(id)}
-          className={`h-8 rounded-full px-3 text-[13px] whitespace-nowrap transition max-sm:h-10 max-sm:px-3.5 max-sm:text-sm pointer-coarse:h-10 ${stretch ? "flex-1" : ""} ${id === value ? "bg-white/20 font-medium" : "text-white/75 hover:text-white"}`}
+          className={`h-8 rounded-full px-3 text-[13px] whitespace-nowrap transition max-sm:h-9 max-sm:px-3.5 sm:pointer-coarse:h-10 ${stretch ? "flex-1" : ""} ${id === value ? "bg-white/20 font-medium" : "text-white/75 hover:text-white"}`}
         >
           {name}
         </button>

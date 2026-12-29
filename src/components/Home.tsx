@@ -106,14 +106,14 @@ export function Home({ onOpen, onInteract }: Props) {
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                className="mt-7 flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-[15px] max-sm:h-13 max-sm:w-full max-sm:max-w-xs max-sm:text-base font-medium transition hover:brightness-110 active:scale-[0.98]"
+                className="mt-7 flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-[15px] max-sm:h-12 max-sm:w-full max-sm:max-w-72 font-medium transition hover:brightness-110 active:scale-[0.98]"
               >
                 <Upload className="size-[18px]" />
                 {t.dropButton}
               </button>
               <p className="mt-3 text-[13px] text-white/65">{t.dropHint}</p>
-              <div className="mt-4 flex w-full max-w-xs justify-center gap-2 text-sm text-white/80 max-sm:mt-5 max-sm:text-[15px]">
-                <button type="button" onClick={() => setSheet("paste")} className="h-11 rounded-full px-3 hover:text-white max-sm:flex-1 max-sm:bg-white/10 sm:hover:underline">
+              <div className="mt-4 flex w-full max-w-xs justify-center gap-2 text-sm text-white/80 max-sm:max-w-72">
+                <button type="button" onClick={() => setSheet("paste")} className="h-11 rounded-full px-3 hover:text-white max-sm:h-10 max-sm:flex-1 max-sm:bg-white/10 sm:hover:underline">
                   {t.pasteButton}
                 </button>
                 <button
@@ -122,7 +122,7 @@ export function Home({ onOpen, onInteract }: Props) {
                     onInteract();
                     void add(parseText(SAMPLE_TEXT, SAMPLE_TITLE), "text");
                   }}
-                  className="h-11 rounded-full px-3 hover:text-white max-sm:flex-1 max-sm:bg-white/10 sm:hover:underline"
+                  className="h-11 rounded-full px-3 hover:text-white max-sm:h-10 max-sm:flex-1 max-sm:bg-white/10 sm:hover:underline"
                 >
                   {t.sampleButton}
                 </button>
