@@ -10,10 +10,10 @@ import { COLORS, type Color, type Highlight } from "@/lib/marks";
 import { IconButton } from "./ui";
 
 export const SWATCH: Record<Color, string> = {
-  yellow: "bg-[#f5cf5b]",
-  green: "bg-[#7ed39b]",
-  blue: "bg-[#7fb5ff]",
-  pink: "bg-[#ff9dbb]",
+  yellow: "bg-[#d3b76a]",
+  green: "bg-[#8fb497]",
+  blue: "bg-[#8aa9c9]",
+  pink: "bg-[#c793a0]",
 };
 
 type Props = {
@@ -44,7 +44,7 @@ export function MarkToolbar({ anchor, mark, quote, onColor, onNote, onRemove }: 
         data-toolbar
         role="toolbar"
         aria-label={t.highlightWith}
-        className="appear fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 rounded-2xl border border-white/10 glass p-2 shadow-2xl select-none [animation-duration:150ms]"
+        className="appear fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 rounded-[4px] border border-paper/15 glass p-2 shadow-2xl select-none [animation-duration:150ms]"
         onMouseDown={(event) => event.preventDefault()}
       >
         {mark?.note && <NoteText note={mark.note} onClick={onNote} />}
@@ -71,13 +71,13 @@ export function MarkToolbar({ anchor, mark, quote, onColor, onNote, onRemove }: 
       role="toolbar"
       aria-label={t.highlightWith}
       style={{ top, left, width: WIDTH }}
-      className="appear fixed z-20 rounded-2xl border border-white/10 glass shadow-2xl select-none [animation-duration:150ms]"
+      className="appear fixed z-20 rounded-[4px] border border-paper/15 glass shadow-2xl select-none [animation-duration:150ms]"
       // Bosilganda tanlov yo'qolib qolmasin.
       onMouseDown={(event) => event.preventDefault()}
     >
       <div className="flex h-12 items-center justify-between px-2">
         <Colors current={mark?.color} onColor={onColor} />
-        <span className="h-5 w-px bg-white/15" />
+        <span className="h-5 w-px bg-paper/15" />
         <IconButton label={t.note} onClick={onNote}>
           <MessageSquareText />
         </IconButton>
@@ -105,16 +105,16 @@ function Colors({ current, onColor }: { current?: Color; onColor: (color: Color)
       aria-pressed={current === color}
       title={t.colors[color]}
       onClick={() => onColor(color)}
-      className="grid size-9 place-items-center rounded-full hover:bg-white/10 max-sm:h-11 max-sm:w-12 sm:pointer-coarse:size-11"
+      className="grid size-9 place-items-center rounded-[3px] hover:bg-paper/10 max-sm:h-11 max-sm:w-12 sm:pointer-coarse:size-11"
     >
-      <span className={`size-5 rounded-full max-sm:size-6 ${SWATCH[color]} ${current === color ? "ring-2 ring-white ring-offset-2 ring-offset-panel" : ""}`} />
+      <span className={`size-[18px] rounded-full max-sm:size-[22px] ${SWATCH[color]} ${current === color ? "ring-1 ring-paper ring-offset-3 ring-offset-panel" : ""}`} />
     </button>
   ));
 }
 
 function Action({ icon, name, onClick }: { icon: ReactNode; name: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white/8 text-[13px] active:bg-white/20 [&_svg]:size-4">
+    <button type="button" onClick={onClick} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[3px] border border-paper/15 text-sm active:bg-paper/15 [&_svg]:size-4">
       {icon}
       {name}
     </button>
@@ -123,7 +123,7 @@ function Action({ icon, name, onClick }: { icon: ReactNode; name: string; onClic
 
 function NoteText({ note, onClick }: { note: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="line-clamp-3 w-full px-4 pt-1 pb-3 text-left text-sm whitespace-pre-line text-white/85">
+    <button type="button" onClick={onClick} className="line-clamp-3 w-full px-4 pt-1 pb-3 text-left text-[15px] whitespace-pre-line text-paper/85">
       {note}
     </button>
   );

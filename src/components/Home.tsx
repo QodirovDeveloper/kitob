@@ -1,7 +1,7 @@
 "use client";
 
-import { Loader2, Moon, Settings2, Trash2, Upload } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
+import { Loader2, Moon, Settings2, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes, type DragEvent } from "react";
 import { updateSettings, useSettings } from "@/hooks/useSettings";
 import { BookError, parseFile, parseText, type BookErrorCode } from "@/lib/parse";
 import { SAMPLE_TEXT, SAMPLE_TITLE } from "@/lib/sample";
@@ -10,7 +10,7 @@ import type { Book, BookInfo, BookSource, ParsedBook } from "@/lib/types";
 import { Brand } from "./Brand";
 import { PasteSheet } from "./PasteSheet";
 import { SettingsSheet } from "./SettingsSheet";
-import { IconButton } from "./ui";
+import { IconButton, PrimaryButton } from "./ui";
 
 type Props = {
   onOpen: (book: Book) => void;
@@ -78,14 +78,14 @@ export function Home({ onOpen, onInteract }: Props) {
       }}
       onDrop={onDrop}
     >
-      {dragging && <div className="pointer-events-none fixed inset-3 z-10 rounded-2xl border-2 border-dashed border-white/60 bg-accent/15" />}
+      {dragging && <div className="pointer-events-none fixed inset-3 z-10 border border-paper/60 bg-paper/10" />}
 
-      <div className="behind-sheet mx-auto flex min-h-full max-w-lg flex-col px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 transition-opacity">
+      <div className="behind-sheet mx-auto flex min-h-full max-w-6xl flex-col px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 sm:px-10 sm:pt-6 transition-opacity">
         <header className="flex items-center">
           <Brand label={t.home} />
           <div className="ml-auto flex gap-1">
             <IconButton label={t.night} aria-pressed={night} onClick={() => updateSettings({ night: !night })}>
-              <Moon className={night ? "text-amber-200" : ""} fill={night ? "currentColor" : "none"} />
+              <Moon className={night ? "text-[#dccfb8]" : ""} fill={night ? "currentColor" : "none"} />
             </IconButton>
             <IconButton label={t.settings} onClick={() => setSheet("settings")}>
               <Settings2 />
@@ -93,71 +93,65 @@ export function Home({ onOpen, onInteract }: Props) {
           </div>
         </header>
 
-        <section className="mt-[16vh] flex sm:mt-[20vh] flex-col items-center text-center">
-          <h1 className="text-2xl font-medium text-balance sm:text-3xl">{t.tagline}</h1>
-          {loading ? (
-            <div role="status" className="mt-8 flex max-w-full flex-col items-center gap-2 text-sm">
-              <Loader2 className="size-5 animate-spin" />
-              {t.loading}
-              <span className="max-w-full truncate text-white/60">{loading}</span>
-            </div>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => inputRef.current?.click()}
-                className="mt-7 flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-[15px] max-sm:h-12 max-sm:w-full max-sm:max-w-72 font-medium transition hover:brightness-110 active:scale-[0.98]"
-              >
-                <Upload className="size-[18px]" />
-                {t.dropButton}
-              </button>
-              <p className="mt-3 text-[13px] text-white/65">{t.dropHint}</p>
-              <div className="mt-4 flex w-full max-w-xs justify-center gap-2 text-sm text-white/80 max-sm:max-w-72">
-                <button type="button" onClick={() => setSheet("paste")} className="h-11 rounded-full px-3 hover:text-white max-sm:h-10 max-sm:flex-1 max-sm:bg-white/10 sm:hover:underline">
-                  {t.pasteButton}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onInteract();
-                    void add(parseText(SAMPLE_TEXT, SAMPLE_TITLE), "text");
-                  }}
-                  className="h-11 rounded-full px-3 hover:text-white max-sm:h-10 max-sm:flex-1 max-sm:bg-white/10 sm:hover:underline"
-                >
-                  {t.sampleButton}
-                </button>
+        <div className={`grid flex-1 content-start gap-x-24 gap-y-14 pt-[14vh] sm:content-center sm:py-12 ${books.length > 0 ? "lg:grid-cols-2 lg:items-center" : ""}`}>
+          <section>
+            <h1 className="max-w-[14ch] font-serif text-[42px] leading-[1.1] text-balance sm:text-6xl">{t.tagline}</h1>
+            {loading ? (
+              <div role="status" className="mt-9 flex items-center gap-3 text-base">
+                <Loader2 className="size-5 shrink-0 animate-spin" />
+                <span className="min-w-0">
+                  {t.loading}
+                  <span className="block truncate text-[15px] text-paper/65">{loading}</span>
+                </span>
               </div>
-            </>
-          )}
-          <input
-            ref={inputRef}
-            id="book-file"
-            type="file"
-            hidden
-            accept=".pdf,.epub,.txt,.md,application/pdf,application/epub+zip,text/plain"
-            onChange={(event) => {
-              void openFile(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        </section>
-
-        {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-amber-950/75 px-4 py-3 text-center text-sm text-amber-50">
-            {t.errors[error]}
-          </p>
-        )}
-
-        {books.length > 0 && (
-          <section className="mt-10">
-            <h2 className="mb-1 px-3 text-[13px] text-white/60">{t.library}</h2>
-            <ul>
-              {books.map((book) => (
-                <BookRow key={book.id} book={book} onOpen={() => openSaved(book.id)} onDelete={() => deleteBook(book.id).then(refresh)} />
-              ))}
-            </ul>
+            ) : (
+              <>
+                <PrimaryButton onClick={() => inputRef.current?.click()} className="mt-9 max-sm:h-12 max-sm:w-full sm:w-fit sm:px-8">
+                  {t.dropButton}
+                </PrimaryButton>
+                <p className="mt-3 text-[15px] text-paper/70">{t.dropHint}</p>
+                <div className="mt-5 flex gap-7">
+                  <TextButton onClick={() => setSheet("paste")}>{t.pasteButton}</TextButton>
+                  <TextButton
+                    onClick={() => {
+                      onInteract();
+                      void add(parseText(SAMPLE_TEXT, SAMPLE_TITLE), "text");
+                    }}
+                  >
+                    {t.sampleButton}
+                  </TextButton>
+                </div>
+              </>
+            )}
+            <input
+              ref={inputRef}
+              id="book-file"
+              type="file"
+              hidden
+              accept=".pdf,.epub,.txt,.md,application/pdf,application/epub+zip,text/plain"
+              onChange={(event) => {
+                void openFile(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+            {error && (
+              <p role="alert" className="mt-6 max-w-md rounded-[3px] border border-paper/30 bg-ink/70 px-4 py-3 text-base">
+                {t.errors[error]}
+              </p>
+            )}
           </section>
-        )}
+
+          {books.length > 0 && (
+            <section className="min-w-0">
+              <h2 className="pb-3 text-[15px] text-paper/70">{t.library}</h2>
+              <ul>
+                {books.map((book) => (
+                  <BookRow key={book.id} book={book} onOpen={() => openSaved(book.id)} onDelete={() => deleteBook(book.id).then(refresh)} />
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       </div>
 
       {sheet === "paste" && (
@@ -180,10 +174,14 @@ function BookRow({ book, onOpen, onDelete }: { book: BookInfo; onOpen: () => voi
   const percent = Math.round(getProgress(book.id)?.percent ?? 0);
 
   return (
-    <li className="flex items-center gap-1 rounded-xl pr-1 transition hover:bg-white/5">
-      <button type="button" onClick={onOpen} className="flex min-h-13 min-w-0 flex-1 items-center gap-3 rounded-xl pl-3 text-left">
-        <span className="flex-1 truncate text-[15px]">{book.title}</span>
-        <span className="text-[13px] text-white/60 tabular-nums">{percent}%</span>
+    <li className="relative flex items-center gap-1 border-t border-paper/20">
+      {/* Qator ustidagi chiziq qancha o'qilganini ham ko'rsatadi. */}
+      <span className="absolute -top-px left-0 h-px bg-mist" style={{ width: `${percent}%` }} aria-hidden="true" />
+      <button type="button" onClick={onOpen} className="group min-w-0 flex-1 py-3.5 text-left">
+        <span className="block truncate font-serif text-xl text-paper/90 transition group-hover:text-paper">{book.title}</span>
+        <span className="mt-0.5 block text-[15px] text-paper/65 tabular-nums">
+          {t.sources[book.source]}, {percent}%
+        </span>
       </button>
       {asking ? (
         <button
@@ -191,16 +189,23 @@ function BookRow({ book, onOpen, onDelete }: { book: BookInfo; onOpen: () => voi
           autoFocus
           onClick={onDelete}
           onBlur={() => setAsking(false)}
-          className="h-9 rounded-full bg-red-600/85 px-3 text-[13px] font-medium"
+          className="h-9 rounded-[3px] bg-[#8f3b36] px-3 text-[15px]"
         >
           {t.removeSure}
         </button>
       ) : (
-        <IconButton label={`${t.remove}: ${book.title}`} onClick={() => setAsking(true)} className="text-white/45!">
+        <IconButton label={`${t.remove}: ${book.title}`} onClick={() => setAsking(true)} className="text-paper/60!">
           <Trash2 />
         </IconButton>
       )}
     </li>
+  );
+}
+
+/** Ikkinchi darajali amal: tagi chizilgan yozuv. */
+function TextButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button type="button" className="h-11 text-base text-paper/90 underline decoration-paper/35 decoration-1 underline-offset-[6px] transition hover:decoration-paper" {...props} />
   );
 }
 

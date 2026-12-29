@@ -1,13 +1,15 @@
 @import "tailwindcss";
-@import "@fontsource-variable/noto-sans/wght.css";
-@import "@fontsource-variable/noto-serif/wght.css";
+@import "@fontsource-variable/source-sans-3/wght.css";
+@import "@fontsource-variable/source-serif-4/opsz.css";
 
+/* Kam rang: qora siyoh, qog'oz va oyna ortidagi tuman. Sarlavha va kitob matni serif, tugmalar sans. */
 @theme {
-  --font-sans: "Noto Sans Variable", system-ui, sans-serif;
-  --font-serif: "Noto Serif Variable", Georgia, serif;
-  --color-ink: #050b14;
-  --color-panel: #0b1320;
-  --color-accent: #2f74ff;
+  --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+  --color-ink: #0a0d10;
+  --color-panel: #12161a;
+  --color-paper: #e9ebe9;
+  --color-mist: #b4c3c8;
 }
 
 html,
@@ -17,7 +19,7 @@ body {
 
 body {
   background: var(--color-ink);
-  color: #fff;
+  color: var(--color-paper);
   overflow: hidden;
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
@@ -27,18 +29,23 @@ button {
   cursor: pointer;
 }
 
+/* Belgilar ingichka chiziqli: yozuvdan oldinga chiqib ketmaydi. */
+.lucide {
+  stroke-width: 1.5;
+}
+
 :focus-visible {
-  outline: 2px solid #8fb4ff;
+  outline: 1px solid var(--color-mist);
   outline-offset: 3px;
 }
 
 /* Tanlangan matn. Boshqa joylarda (tugma, yozuv) tanlash kerak emas. */
 ::selection {
-  background: rgb(47 116 255 / 0.55);
+  background: rgb(180 195 200 / 0.4);
   color: #fff;
 }
 
-/* Slider: chap tomoni ko'k. --fill qiymati komponentdan keladi. */
+/* Slider: chap tomoni yorug'. --fill qiymati komponentdan keladi. */
 .slider {
   appearance: none;
   width: 100%;
@@ -48,29 +55,27 @@ button {
   touch-action: none;
 }
 .slider::-webkit-slider-runnable-track {
-  height: 3px;
-  border-radius: 9px;
-  background: linear-gradient(to right, var(--color-accent) var(--fill), rgb(255 255 255 / 0.18) var(--fill));
+  height: 2px;
+  background: linear-gradient(to right, var(--color-mist) var(--fill), rgb(233 235 233 / 0.2) var(--fill));
 }
 .slider::-moz-range-track {
-  height: 3px;
-  border-radius: 9px;
-  background: linear-gradient(to right, var(--color-accent) var(--fill), rgb(255 255 255 / 0.18) var(--fill));
+  height: 2px;
+  background: linear-gradient(to right, var(--color-mist) var(--fill), rgb(233 235 233 / 0.2) var(--fill));
 }
 .slider::-webkit-slider-thumb {
   appearance: none;
   width: var(--thumb, 16px);
   height: var(--thumb, 16px);
-  margin-top: calc((3px - var(--thumb, 16px)) / 2);
+  margin-top: calc((2px - var(--thumb, 16px)) / 2);
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-paper);
 }
 .slider::-moz-range-thumb {
   width: var(--thumb, 16px);
   height: var(--thumb, 16px);
   border: 0;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-paper);
 }
 
 /* Telefonda slider'ni barmoq bilan ushlash oson bo'lsin. */
@@ -79,13 +84,13 @@ button {
     height: 40px;
   }
   .slider::-webkit-slider-thumb {
-    width: 20px;
-    height: 20px;
-    margin-top: calc((3px - 20px) / 2);
+    width: 16px;
+    height: 16px;
+    margin-top: calc((2px - 16px) / 2);
   }
   .slider::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
   }
 }
 
@@ -103,8 +108,8 @@ button {
   position: absolute;
   inset-inline: -0.6em;
   bottom: -0.3em;
-  border-radius: 0.6em;
-  background: rgb(143 180 255 / 0.3);
+  border-radius: 3px;
+  background: rgb(180 195 200 / 0.22);
   opacity: 0;
   z-index: -1;
   animation: landed 2.2s ease-out;
@@ -144,10 +149,10 @@ button {
 .glass {
   --see: 68%; /* panel rangining quyuqligi */
   --blur: 12px;
-  background: rgb(11 19 32 / 0.94);
+  background: rgb(18 22 26 / 0.95);
 }
 dialog.glass {
-  --see: 32%;
+  --see: 45%;
   --blur: 3px;
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
@@ -161,7 +166,7 @@ dialog.glass {
 }
 
 dialog::backdrop {
-  background: rgb(3 7 13 / 0.2);
+  background: rgb(6 8 10 / 0.25);
 }
 /* Oyna ochiqligida orqadagi matn va tugmalar xiralashadi: shisha ortida faqat yomg'ir ko'rinsin. */
 main:has(dialog[open]) .behind-sheet {

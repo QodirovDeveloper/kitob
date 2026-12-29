@@ -1,6 +1,6 @@
 "use client";
 
-import { FastForward, List, Pause, Play, Rewind, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, ChevronRight, List, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { useIsPhone } from "@/hooks/useMediaQuery";
 import { updateSettings, useSettings } from "@/hooks/useSettings";
@@ -31,11 +31,11 @@ function WideControls(props: Props) {
   return (
     <div className="mx-auto flex w-full max-w-3xl items-center gap-1 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <IconButton label={t.back} onClick={() => props.onSkip(-1)}>
-        <Rewind fill="currentColor" />
+        <ChevronLeft />
       </IconButton>
       <PlayButton {...props} className="size-10!" />
       <IconButton label={t.forward} onClick={() => props.onSkip(1)}>
-        <FastForward fill="currentColor" />
+        <ChevronRight />
       </IconButton>
       <div className="mx-2 flex flex-1 items-center gap-3">
         <ProgressLine {...props} />
@@ -62,11 +62,11 @@ function PhoneControls(props: Props) {
           <List />
         </NamedButton>
         <NamedButton name={t.backShort} onClick={() => props.onSkip(-1)}>
-          <Rewind fill="currentColor" />
+          <ChevronLeft />
         </NamedButton>
         <PlayButton {...props} className="mx-auto size-[46px]! [&_svg]:size-5!" />
         <NamedButton name={t.forwardShort} onClick={() => props.onSkip(1)}>
-          <FastForward fill="currentColor" />
+          <ChevronRight />
         </NamedButton>
         <SpeedMenu />
       </div>
@@ -77,8 +77,8 @@ function PhoneControls(props: Props) {
 function PlayButton({ playing, onPlayPause, className }: Pick<Props, "playing" | "onPlayPause"> & { className: string }) {
   const { t } = useSettings();
   return (
-    <IconButton label={playing ? t.pause : t.play} className={`bg-white/12 text-white! hover:bg-white/20! ${className}`} onClick={onPlayPause}>
-      {playing ? <Pause fill="currentColor" /> : <Play className="ml-0.5" fill="currentColor" />}
+    <IconButton label={playing ? t.pause : t.play} className={`rounded-full! border border-paper/40 text-paper! hover:border-paper/70 ${className}`} onClick={onPlayPause}>
+      {playing ? <Pause fill="currentColor" strokeWidth={0} /> : <Play className="ml-0.5" fill="currentColor" strokeWidth={0} />}
     </IconButton>
   );
 }
@@ -88,8 +88,8 @@ function ProgressLine({ percent, timeLeft, onSeek }: Pick<Props, "percent" | "ti
   return (
     <>
       <Slider label={t.progress} max={100} step={0.1} thumb={10} value={percent} valueText={`${Math.round(percent)}%`} onChange={onSeek} />
-      <span className="shrink-0 text-right text-[13px] whitespace-nowrap text-white/70 tabular-nums" title={`${t.chapterLeft} ${timeLeft}`}>
-        {Math.round(percent)}% <span className="text-white/45">· {timeLeft}</span>
+      <span className="shrink-0 text-right text-sm whitespace-nowrap text-paper/80 tabular-nums" title={`${t.chapterLeft} ${timeLeft}`}>
+        {Math.round(percent)}% <span className="text-paper/60">· {timeLeft}</span>
       </span>
     </>
   );
@@ -102,11 +102,11 @@ function NamedButton({ name, children, ...props }: NamedButtonProps) {
   return (
     <button
       type="button"
-      className="flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-white/85 active:bg-white/10 [&_svg]:size-[18px]"
+      className="flex h-12 flex-col items-center justify-center gap-0.5 rounded-[3px] text-paper/85 active:bg-paper/10 [&_svg]:size-[18px]"
       {...props}
     >
       <span className="grid h-5 place-items-center">{children}</span>
-      <span className="text-[11px] text-white/70">{name}</span>
+      <span className="text-xs text-paper/75">{name}</span>
     </button>
   );
 }
@@ -118,7 +118,7 @@ function SpeedMenu() {
       title={t.speed}
       name={t.speedShort}
       label={`${t.speed}: ${formatSpeed(speed)}`}
-      button={<span className="text-[13px] tabular-nums max-sm:text-sm max-sm:font-medium">{formatSpeed(speed)}</span>}
+      button={<span className="text-[15px] tabular-nums">{formatSpeed(speed)}</span>}
     >
       {(close) => (
         <div role="menu" aria-label={t.speed} className="w-20 max-sm:grid max-sm:w-full max-sm:grid-cols-4 max-sm:gap-2">
@@ -132,7 +132,7 @@ function SpeedMenu() {
                 updateSettings({ speed: value });
                 close();
               }}
-              className={`block h-9 w-full rounded-lg text-center text-[13px] tabular-nums hover:bg-white/10 max-sm:h-11 max-sm:rounded-xl max-sm:text-[15px] ${value === speed ? "font-semibold text-white max-sm:bg-accent" : "text-white/65 max-sm:bg-white/8 max-sm:text-white/85"}`}
+              className={`block h-9 w-full rounded-[3px] text-center text-[15px] tabular-nums max-sm:h-11 max-sm:border ${value === speed ? "bg-paper font-medium text-ink max-sm:border-paper" : "text-paper/75 hover:bg-paper/10 max-sm:border-paper/20"}`}
             >
               {formatSpeed(value)}
             </button>
@@ -151,15 +151,15 @@ export function RainMenu({ sleepMinutes, onSleep }: Pick<Props, "sleepMinutes" |
   return (
     <Popover title={t.sound} label={t.sound} button={silent ? <VolumeX /> : <Volume2 />}>
       {() => (
-        <div className="flex w-56 flex-col gap-2 px-3 py-2 text-sm max-sm:w-full max-sm:gap-4 max-sm:px-0 max-sm:text-[15px]">
+        <div className="flex w-56 flex-col gap-2 px-3 py-2 text-[15px] max-sm:w-full max-sm:gap-4 max-sm:px-0 max-sm:text-base">
           <div className="flex items-center justify-between">
             <span>{t.rain}</span>
             <Switch label={t.rain} checked={rain} onChange={(on) => updateSettings({ rain: on })} />
           </div>
           <Slider label={t.volume} max={1} step={0.01} thumb={12} value={volume} valueText={`${Math.round(volume * 100)}%`} onChange={(value) => updateSettings({ volume: value })} />
-          <div className="flex items-center justify-between border-t border-white/10 pt-2 max-sm:pt-4">
+          <div className="flex items-center justify-between border-t border-paper/10 pt-2 max-sm:pt-4">
             <span>{t.sleep}</span>
-            {sleepMinutes > 0 && <span className="text-white/60 tabular-nums">{sleepMinutes} {t.minute}</span>}
+            {sleepMinutes > 0 && <span className="text-paper/60 tabular-nums">{sleepMinutes} {t.minute}</span>}
           </div>
           <div className="flex justify-between max-sm:grid max-sm:grid-cols-4 max-sm:gap-2">
             {SLEEP.map((minutes) => (
@@ -168,7 +168,7 @@ export function RainMenu({ sleepMinutes, onSleep }: Pick<Props, "sleepMinutes" |
                 type="button"
                 aria-label={`${t.sleep}: ${minutes || t.off}`}
                 onClick={() => onSleep(minutes)}
-                className="h-9 min-w-11 rounded-lg bg-white/8 px-2 text-[13px] tabular-nums hover:bg-white/20 max-sm:h-11 max-sm:rounded-xl max-sm:text-[15px]"
+                className="h-9 min-w-11 rounded-[3px] border border-paper/20 px-2 text-[15px] tabular-nums hover:bg-paper/10 max-sm:h-11"
               >
                 {minutes || t.off}
               </button>
@@ -237,7 +237,7 @@ function Popover({ title, label, name, button, children }: PopoverProps) {
         {button}
       </IconButton>
       {open && (
-        <div data-popover className="absolute right-0 bottom-11 z-10 rounded-xl border border-white/10 glass p-1 shadow-2xl">
+        <div data-popover className="absolute right-0 bottom-11 z-10 rounded-[4px] border border-paper/15 glass p-1 shadow-2xl">
           {children(() => setOpen(false))}
         </div>
       )}

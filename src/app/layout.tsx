@@ -4,14 +4,14 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Reading Rain",
-  description: "Kitobingni yukla, yomg'ir ostida sekin va sokin o'qi.",
+  description: "Kitobingni yukla, yomgʻir ostida sekin va sokin oʻqi.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#050b14",
+  themeColor: "#0a0d10",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

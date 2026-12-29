@@ -13,7 +13,7 @@ export type Settings = {
   speed: number;
   night: boolean;
   textScale: number;
-  serif: boolean;
+  font: "serif" | "sans";
   /** Satrlar orasi va matn kengligi. */
   spacing: "tight" | "normal" | "loose";
   width: "narrow" | "normal" | "wide";
@@ -28,7 +28,7 @@ const DEFAULTS: Settings = {
   speed: 1,
   night: false,
   textScale: 1,
-  serif: false,
+  font: "serif",
   spacing: "normal",
   width: "normal",
   autoHide: true,

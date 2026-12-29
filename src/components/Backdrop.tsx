@@ -19,7 +19,7 @@ export function Backdrop({ backgroundId, moving, dim }: Props) {
       {background.kind === "video" ? (
         <>
           <VideoBackdrop background={background} moving={moving} />
-          <div className="absolute inset-0 bg-linear-to-b from-ink/25 via-ink/35 to-ink/85" />
+          <div className="absolute inset-0 bg-linear-to-b from-ink/40 via-ink/40 to-ink/90" />
         </>
       ) : (
         <div className="appear absolute inset-0" style={{ background: background.color }} />

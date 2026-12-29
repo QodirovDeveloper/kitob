@@ -1,28 +1,28 @@
-/** Ilovani kitobsiz sinab ko'rish uchun kichik matn (shu loyiha uchun yozilgan). */
-export const SAMPLE_TITLE = "Yomg'irli oqshom";
+/** Ilovani kitobsiz sinab koʻrish uchun kichik matn (shu loyiha uchun yozilgan). */
+export const SAMPLE_TITLE = "Yomgʻirli oqshom";
 
-export const SAMPLE_TEXT = `# Yomg'irli oqshom
+export const SAMPLE_TEXT = `# Yomgʻirli oqshom
 
-Kechga tomon osmon kulrang tortdi. Avval bitta tomchi derazaga urildi, keyin ikkinchisi, keyin sanab bo'lmaydigan bo'ldi.
+Kechga tomon osmon kulrang tortdi. Avval bitta tomchi derazaga urildi, keyin ikkinchisi, keyin sanab boʻlmaydigan boʻldi.
 
-Madina chiroqni yoqmadi. Deraza yonidagi kursiga o'tirdi-da, anchadan beri ochilmay turgan kitobni qo'liga oldi.
+Madina chiroqni yoqmadi. Deraza yonidagi kursiga oʻtirdi-da, anchadan beri ochilmay turgan kitobni qoʻliga oldi.
 
 Birinchi sahifa sekin ketdi. Xayol hali kunduzgi ishlarda edi: javob yozilmagan xatlar, ertangi uchrashuv, olinmagan non.
 
-Ikkinchi sahifada shovqin biroz uzoqlashdi. Uchinchi sahifada esa faqat yomg'ir va so'zlar qoldi.
+Ikkinchi sahifada shovqin biroz uzoqlashdi. Uchinchi sahifada esa faqat yomgʻir va soʻzlar qoldi.
 
 # Shoshilmaslik
 
-Yaxshi kitob shoshirmaydi. U sening qadamingga qarab yuradi: to'xtasang, kutadi, davom etsang, yana gapira boshlaydi.
+Yaxshi kitob shoshirmaydi. U sening qadamingga qarab yuradi: toʻxtasang, kutadi, davom etsang, yana gapira boshlaydi.
 
-Tez o'qish mumkin, lekin ba'zi gaplar og'izda erigan shirinlikdek sekin bo'lishni yaxshi ko'radi.
+Tez oʻqish mumkin, lekin baʼzi gaplar ogʻizda erigan shirinlikdek sekin boʻlishni yaxshi koʻradi.
 
-Shuning uchun ba'zan bitta abzasni ikki marta o'qish vaqtni yo'qotish emas. Bu o'sha joyda biroz ko'proq qolish, xolos.
+Shuning uchun baʼzan bitta abzasni ikki marta oʻqish vaqtni yoʻqotish emas. Bu oʻsha joyda biroz koʻproq qolish, xolos.
 
 # Tomchilar
 
-Oynadagi tomchilar bir-birini topib, qo'shilib, pastga oqardi. Har birining o'z yo'li bor, lekin hammasi bir tomonga ketadi.
+Oynadagi tomchilar bir-birini topib, qoʻshilib, pastga oqardi. Har birining oʻz yoʻli bor, lekin hammasi bir tomonga ketadi.
 
-So'zlar ham shunday. Bittasi hech narsa demaydi, yonma-yon turganda esa butun bir olam bo'ladi.
+Soʻzlar ham shunday. Bittasi hech narsa demaydi, yonma-yon turganda esa butun bir olam boʻladi.
 
-Madina kitobni yopganda yomg'ir hali tinmagan edi. Lekin xona ham, xayol ham jimgina yorishgandek bo'ldi.`;
+Madina kitobni yopganda yomgʻir hali tinmagan edi. Lekin xona ham, xayol ham jimgina yorishgandek boʻldi.`;

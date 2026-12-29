@@ -66,7 +66,7 @@ function Contents({ items, generated, offset, timeLeft, onSelect }: Props) {
 
   return (
     <>
-      <p className="mb-2 px-3 text-[13px] text-white/60">
+      <p className="mb-2 text-sm text-paper/65">
         {t.bookLeft} {timeLeft}
         {generated && `. ${t.noContents}`}
       </p>
@@ -78,9 +78,10 @@ function Contents({ items, generated, offset, timeLeft, onSelect }: Props) {
               type="button"
               aria-current={index === current || undefined}
               onClick={() => onSelect(item.offset)}
-              className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left transition hover:bg-white/10 ${index === current ? "bg-white/10 font-medium" : "text-white/80"}`}
+              className={`flex min-h-12 w-full items-center gap-4 border-t border-paper/10 py-2 text-left font-serif text-[17px] leading-snug transition hover:text-paper ${index === current ? "text-paper" : "text-paper/65"}`}
             >
               <span className="line-clamp-2 flex-1">{item.title}</span>
+              {index === current && <span className="size-1.5 shrink-0 rounded-full bg-mist" />}
               <Percent value={item.percent} />
             </button>
           </li>
@@ -101,20 +102,20 @@ function Marks({ marks, percentOf, onOpenMark, onRemoveMark }: Props) {
     <>
       <ul>
         {marks.map((mark) => (
-          <li key={mark.id} className="flex items-start gap-1 rounded-lg transition hover:bg-white/5">
-            <button type="button" onClick={() => onOpenMark(mark)} className="flex min-w-0 flex-1 gap-3 rounded-lg py-2.5 pl-3 text-left">
+          <li key={mark.id} className="flex items-start gap-1 border-t border-paper/10 first:border-t-0">
+            <button type="button" onClick={() => onOpenMark(mark)} className="flex min-w-0 flex-1 gap-3 py-3 text-left">
               {mark.kind === "bookmark" ? (
-                <Bookmark className="mt-0.5 size-4 shrink-0 text-white/80" fill="currentColor" aria-label={t.bookmark} />
+                <Bookmark className="mt-1 size-3.5 shrink-0 text-mist" fill="currentColor" aria-label={t.bookmark} />
               ) : (
-                <span className={`mt-1 size-3.5 shrink-0 rounded-full ${SWATCH[mark.color]}`} />
+                <span className={`mt-1.5 size-3 shrink-0 rounded-full ${SWATCH[mark.color]}`} />
               )}
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-white/90">{mark.text}</span>
-                {mark.kind === "highlight" && mark.note && <span className="mt-0.5 line-clamp-2 text-[13px] text-white/60">{mark.note}</span>}
+                <span className="line-clamp-2 font-serif text-[17px] leading-snug text-paper/90">{mark.text}</span>
+                {mark.kind === "highlight" && mark.note && <span className="mt-0.5 line-clamp-2 text-[15px] text-paper/70">{mark.note}</span>}
               </span>
               <Percent value={percentOf(mark)} />
             </button>
-            <IconButton label={`${t.remove}: ${mark.text.slice(0, 30)}`} onClick={() => onRemoveMark(mark.id)} className="mt-0.5 text-white/60!">
+            <IconButton label={`${t.remove}: ${mark.text.slice(0, 30)}`} onClick={() => onRemoveMark(mark.id)} className="mt-0.5 text-paper/60!">
               <Trash2 />
             </IconButton>
           </li>
@@ -124,7 +125,7 @@ function Marks({ marks, percentOf, onOpenMark, onRemoveMark }: Props) {
         <button
           type="button"
           onClick={() => void copyText(asText).then(setCopied)}
-          className="mt-2 flex h-11 items-center gap-2 px-3 text-sm text-white/75 hover:text-white"
+          className="mt-2 flex h-11 items-center gap-2 text-[15px] text-paper/75 hover:text-paper"
         >
           <Copy className="size-4" />
           {copied ? t.copied : t.copyAll}
@@ -141,8 +142,8 @@ function SearchBook({ blocks, percentOf, onOpenFound }: Props) {
   const results = useMemo(() => searchBook(blocks, wanted), [blocks, wanted]);
   return (
     <>
-      <label className="flex h-11 items-center gap-2 rounded-xl border border-white/12 bg-white/5 px-3 focus-within:border-white/35">
-        <Search className="size-4 shrink-0 text-white/65" aria-hidden="true" />
+      <label className="flex h-11 items-center gap-2.5 rounded-[3px] border border-paper/20 bg-ink/30 px-3 focus-within:border-paper/50">
+        <Search className="size-4 shrink-0 text-paper/65" aria-hidden="true" />
         <input
           id="book-search"
           type="text"
@@ -153,17 +154,17 @@ function SearchBook({ blocks, percentOf, onOpenFound }: Props) {
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t.searchHint}
           aria-label={t.searchHint}
-          className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-white/60"
+          className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-paper/60"
         />
       </label>
       {results.length === 0 && <Hint>{wanted.trim().length > 1 ? t.searchEmpty : t.searchStart}</Hint>}
-      <ul className="mt-1">
+      <ul className="mt-2">
         {results.map((result) => (
           <li key={`${result.start.block}-${result.start.char}`}>
-            <button type="button" onClick={() => onOpenFound(result)} className="flex w-full gap-3 rounded-lg px-3 py-2.5 text-left text-white/70 transition hover:bg-white/10">
+            <button type="button" onClick={() => onOpenFound(result)} className="flex w-full gap-4 border-t border-paper/10 py-3 text-left font-serif text-[17px] leading-snug text-paper/65 transition hover:text-paper/85">
               <span className="line-clamp-2 flex-1">
                 {result.before}
-                <b className="font-semibold text-white">{result.text}</b>
+                <b className="font-semibold text-paper">{result.text}</b>
                 {result.after}
               </span>
               <Percent value={percentOf(result)} />
@@ -176,9 +177,9 @@ function SearchBook({ blocks, percentOf, onOpenFound }: Props) {
 }
 
 function Percent({ value }: { value: number }) {
-  return <span className="text-[13px] text-white/65 tabular-nums">{Math.round(value)}%</span>;
+  return <span className="shrink-0 font-sans text-sm text-paper/65 tabular-nums">{Math.round(value)}%</span>;
 }
 
 function Hint({ children }: { children: ReactNode }) {
-  return <p className="px-3 py-4 text-sm leading-relaxed text-white/65">{children}</p>;
+  return <p className="py-4 text-base leading-relaxed text-paper/65">{children}</p>;
 }

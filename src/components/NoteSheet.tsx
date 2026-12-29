@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSettings } from "@/hooks/useSettings";
 import type { Highlight } from "@/lib/marks";
-import { Sheet } from "./ui";
+import { FIELD, PrimaryButton, Sheet } from "./ui";
 
 type Props = { mark: Highlight; onSave: (note: string | undefined) => void; onClose: () => void };
 
@@ -19,7 +19,7 @@ export function NoteSheet({ mark, onSave, onClose }: Props) {
           onSave(note.trim() || undefined);
         }}
       >
-        <blockquote className="line-clamp-3 text-sm whitespace-pre-line text-white/65">{mark.text}</blockquote>
+        <blockquote className="line-clamp-3 font-serif text-base whitespace-pre-line text-paper/75">{mark.text}</blockquote>
         <textarea
           id="note-text"
           data-autofocus
@@ -27,11 +27,9 @@ export function NoteSheet({ mark, onSave, onClose }: Props) {
           onChange={(event) => setNote(event.target.value)}
           placeholder={t.noteText}
           aria-label={t.noteText}
-          className="h-28 w-full resize-none rounded-xl border border-white/12 bg-white/5 px-3 py-2.5 text-base placeholder:text-white/60"
+          className={`${FIELD} h-28 resize-none`}
         />
-        <button type="submit" className="h-11 rounded-full bg-accent text-[15px] font-medium">
-          {t.save}
-        </button>
+        <PrimaryButton type="submit">{t.save}</PrimaryButton>
       </form>
     </Sheet>
   );

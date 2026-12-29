@@ -68,4 +68,4 @@ shuning uchun shrift, til yoki ekran o'zgarsa ham o'z so'zlarida qoladi.
 ## Litsenziyalar
 
 Yomg'ir ovozi shu loyiha uchun kod bilan yaratilgan. `kitobFon1` videosi loyiha egasiniki.
-Kutubxonalar: pdf.js (Apache 2.0), fflate (MIT), Lucide (ISC), Noto Sans va Noto Serif (OFL 1.1).
+Kutubxonalar: pdf.js (Apache 2.0), fflate (MIT), Lucide (ISC), Source Sans 3 va Source Serif 4 (OFL 1.1).

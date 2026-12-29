@@ -7,17 +7,17 @@ export function BackgroundPicker() {
   const { t, lang, background } = useSettings();
   const current = findBackground(background).id;
   return (
-    <ul aria-label={t.backgrounds} className="grid grid-cols-3 gap-x-2 gap-y-3">
+    <ul aria-label={t.backgrounds} className="grid grid-cols-3 gap-3 p-1">
       {BACKGROUNDS.map((item) => {
         const selected = item.id === current;
         return (
           <li key={item.id}>
-            <button type="button" aria-pressed={selected} onClick={() => updateSettings({ background: item.id })} className="group w-full rounded-lg text-center">
+            <button type="button" aria-pressed={selected} onClick={() => updateSettings({ background: item.id })} className="group w-full rounded-[3px] text-left">
               <span
-                className={`block h-12 rounded-lg ring-2 transition ${selected ? "ring-accent" : "ring-transparent group-hover:ring-white/30"}`}
+                className={`block h-14 rounded-[3px] ring-1 transition ${selected ? "ring-paper ring-offset-3 ring-offset-panel" : "ring-paper/15 group-hover:ring-paper/45"}`}
                 style={{ background: preview(item) }}
               />
-              <span className={`mt-1.5 block text-xs leading-tight ${selected ? "text-white" : "text-white/60"}`}>{item.name[lang]}</span>
+              <span className={`mt-2 block text-sm leading-tight ${selected ? "text-paper" : "text-paper/65"}`}>{item.name[lang]}</span>
             </button>
           </li>
         );

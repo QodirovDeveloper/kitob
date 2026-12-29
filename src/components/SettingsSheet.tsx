@@ -6,19 +6,19 @@ import { BackgroundPicker } from "./BackgroundPicker";
 import { Choice, Sheet, Slider, Switch } from "./ui";
 
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
-  const { t, lang, night, textScale, serif, spacing, width, autoHide } = useSettings();
+  const { t, lang, night, textScale, font, spacing, width, autoHide } = useSettings();
   return (
     <Sheet title={t.settings} closeLabel={t.close} onClose={onClose}>
       <BackgroundPicker />
-      <div className="mt-3 flex flex-col">
+      <div className="mt-4 flex flex-col">
         <Row label={`${t.textSize}: ${Math.round(textScale * 100)}%`} wide>
           <Slider label={t.textSize} min={0.7} max={1.7} step={0.05} value={textScale} onChange={(value) => updateSettings({ textScale: value })} />
         </Row>
         <Row label={t.font}>
           <Choice
-            value={serif ? "serif" : "sans"}
-            options={[["sans", t.fontSans], ["serif", t.fontSerif]]}
-            onChange={(value) => updateSettings({ serif: value === "serif" })}
+            value={font}
+            options={[["serif", t.fontSerif], ["sans", t.fontSans]]}
+            onChange={(value) => updateSettings({ font: value })}
           />
         </Row>
         <Row label={t.spacing}>
@@ -42,7 +42,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <Switch label={t.autoHide} checked={autoHide} onChange={(on) => updateSettings({ autoHide: on })} />
         </Row>
         <Row label={t.language}>
-          <Choice value={lang} options={[["uz", "O'zbekcha"], ["en", "English"]]} onChange={(value) => updateSettings({ lang: value })} />
+          <Choice value={lang} options={[["uz", "Oʻzbekcha"], ["en", "English"]]} onChange={(value) => updateSettings({ lang: value })} />
         </Row>
       </div>
     </Sheet>
@@ -51,7 +51,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
 
 function Row({ label, wide = false, children }: { label: string; wide?: boolean; children: ReactNode }) {
   return (
-    <div className={`py-2 ${wide ? "" : "flex min-h-11 items-center justify-between gap-4"}`}>
+    <div className={`border-t border-paper/10 py-2 ${wide ? "pt-3" : "flex min-h-13 items-center justify-between gap-4"}`}>
       <p>{label}</p>
       {children}
     </div>

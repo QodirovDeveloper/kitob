@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ChevronLeft, Moon, RotateCcw, Settings2 } from "lucide-react";
+import { Bookmark, ArrowLeft, Moon, RotateCcw, Settings2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LETTERS_PER_SECOND, useAutoScroll, type ScrollHandle } from "@/hooks/useAutoScroll";
 import { useMarks } from "@/hooks/useMarks";
@@ -37,7 +37,7 @@ type Props = {
 };
 
 export function Reader({ book, onClose, onInteract, onSleep }: Props) {
-  const { t, night, speed, textScale, serif, spacing, width, autoHide } = useSettings();
+  const { t, night, speed, textScale, font, spacing, width, autoHide } = useSettings();
   const segments = useMemo(() => toSegments(book.blocks), [book]);
   const [startOffset] = useState(() => {
     const saved = getProgress(book.id);
@@ -52,7 +52,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
   const [landed, setLanded] = useState<number | null>(null);
   const isPhone = useIsPhone();
   const isTouch = useMediaQuery("(pointer: coarse)");
-  const fontSize = Math.round((isPhone ? 21 : 25) * textScale);
+  const fontSize = Math.round((isPhone ? 22 : 27) * textScale);
 
   const { marks, highlight, change, remove, toggleBookmark } = useMarks(book.id, book.blocks);
   const isBusy = sheet !== null || touched !== null || noteId !== null;
@@ -62,7 +62,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
     startOffset,
     playing: playing && !isBusy,
     speed,
-    layoutKey: `${fontSize}-${serif}-${spacing}-${width}`,
+    layoutKey: `${fontSize}-${font}-${spacing}-${width}`,
     onEnd: useCallback(() => setPlaying(false), []),
     handle: scroll,
   });
@@ -166,7 +166,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
       >
         <div
           ref={trackRef}
-          className={`absolute inset-x-0 top-0 mx-auto text-center will-change-transform ${COLUMN[width]} ${serif ? "font-serif" : ""}`}
+          className={`absolute inset-x-0 top-0 mx-auto text-center will-change-transform ${COLUMN[width]} ${font === "serif" ? "font-serif" : ""}`}
           style={{ fontSize, lineHeight: LINE_HEIGHT[spacing] }}
         >
           {visible.map((segment, i) => (
@@ -188,8 +188,8 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
 
       {finished && (
         <div className="appear absolute inset-x-0 top-[46%] flex flex-col items-center gap-2">
-          <p>{t.finished}</p>
-          <button type="button" onClick={togglePlay} className="flex h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-sm hover:bg-white/20">
+          <p className="font-serif text-xl">{t.finished}</p>
+          <button type="button" onClick={togglePlay} className="mt-2 flex h-10 items-center gap-2 rounded-[3px] border border-paper/35 px-4 text-[15px] hover:bg-paper/10">
             <RotateCcw className="size-4" />
             {t.again}
           </button>
@@ -198,22 +198,25 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
 
       <header className={`absolute inset-x-0 top-0 flex items-center select-none px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 ${chrome}`}>
         {isPhone ? (
-          <button type="button" onClick={onClose} aria-label={t.home} className="-ml-1 flex h-11 items-center gap-0.5 rounded-full pr-3 text-sm text-white/85 active:bg-white/10">
-            <ChevronLeft className="size-5" />
+          <button type="button" onClick={onClose} aria-label={t.home} className="-ml-1 flex h-11 items-center gap-2 rounded-[3px] px-1 text-[15px] text-paper/85 active:bg-paper/10">
+            <ArrowLeft className="size-[18px]" />
             {t.library}
           </button>
         ) : (
-          <Brand label={t.home} onClick={onClose} />
+          <>
+            <Brand label={t.home} onClick={onClose} />
+            <p className="pointer-events-none absolute left-1/2 max-w-[40%] -translate-x-1/2 truncate font-serif text-[15px] text-paper/60">{book.title}</p>
+          </>
         )}
         <div className="ml-auto flex gap-1">
           <IconButton label={t.bookmark} aria-pressed={hasBookmark} onClick={() => toggleBookmark(segments[active])}>
-            <Bookmark className={hasBookmark ? "text-[#f5cf5b]" : ""} fill={hasBookmark ? "currentColor" : "none"} />
+            <Bookmark className={hasBookmark ? "text-mist" : ""} fill={hasBookmark ? "currentColor" : "none"} />
           </IconButton>
           {isPhone ? (
             <RainMenu sleepMinutes={sleep.minutesLeft} onSleep={sleep.start} />
           ) : (
             <IconButton label={t.night} aria-pressed={night} onClick={() => updateSettings({ night: !night })}>
-              <Moon className={night ? "text-amber-200" : ""} fill={night ? "currentColor" : "none"} />
+              <Moon className={night ? "text-[#dccfb8]" : ""} fill={night ? "currentColor" : "none"} />
             </IconButton>
           )}
           <IconButton label={t.settings} onClick={() => setSheet("settings")}>
@@ -312,14 +315,14 @@ type SegmentTextProps = {
 
 function SegmentText({ index, segment, pieces, bookmarked, opacity, warm, onLanded }: SegmentTextProps) {
   const Tag = segment.kind === "heading" ? "h2" : "p";
-  const spacing = segment.kind === "heading" ? "pt-[1.6em] text-[1.22em] leading-snug font-semibold" : segment.continued ? "pt-[0.35em]" : "pt-[1em]";
+  const spacing = segment.kind === "heading" ? "pt-[1.5em] text-[1.4em] leading-tight" : segment.continued ? "pt-[0.35em]" : "pt-[1em]";
   return (
     <div style={{ opacity }} className="relative transition-opacity duration-700">
-      {onLanded && <span onAnimationEnd={onLanded} className={`landed ${segment.kind === "heading" ? "top-[1.6em]" : "top-[0.7em]"}`} aria-hidden="true" />}
-      {bookmarked && <Bookmark className="absolute bottom-1 -left-4 size-3 text-[#f5cf5b] select-none" fill="currentColor" aria-hidden="true" />}
+      {onLanded && <span onAnimationEnd={onLanded} className={`landed ${segment.kind === "heading" ? "top-[1.8em]" : "top-[0.7em]"}`} aria-hidden="true" />}
+      {bookmarked && <Bookmark className="absolute bottom-1 -left-4 size-3 text-mist select-none" fill="currentColor" aria-hidden="true" />}
       <Tag
         data-segment={index}
-        className={`text-pretty break-words whitespace-pre-line [text-shadow:0_1px_12px_rgb(3_8_16/0.75)] ${spacing} ${warm ? "text-[#f3e3c8]" : "text-white"}`}
+        className={`text-pretty break-words whitespace-pre-line [text-shadow:0_1px_12px_rgb(6_8_10/0.8)] ${spacing} ${warm ? "text-[#dccfb8]" : "text-paper"}`}
       >
         {pieces.map((piece, i) => (
           <MarkedText key={i} piece={piece} />
@@ -331,17 +334,17 @@ function SegmentText({ index, segment, pieces, bookmarked, opacity, warm, onLand
 
 /** Belgi qorong'i fonda matnni to'sib qo'ymasligi uchun rang yarim shaffof va tagi chizilgan. */
 const HIGHLIGHT: Record<Color, string> = {
-  yellow: "bg-[#f5cf5b]/28 decoration-[#f5cf5b]",
-  green: "bg-[#7ed39b]/28 decoration-[#7ed39b]",
-  blue: "bg-[#7fb5ff]/30 decoration-[#7fb5ff]",
-  pink: "bg-[#ff9dbb]/28 decoration-[#ff9dbb]",
+  yellow: "bg-[#d3b76a]/32 decoration-[#d3b76a]",
+  green: "bg-[#8fb497]/32 decoration-[#8fb497]",
+  blue: "bg-[#8aa9c9]/36 decoration-[#8aa9c9]",
+  pink: "bg-[#c793a0]/34 decoration-[#c793a0]",
 };
 
 function MarkedText({ piece: { text, mark, found } }: { piece: Piece }) {
   if (!mark && !found) return text;
   const color = mark ? `cursor-pointer ${HIGHLIGHT[mark.color]} ${mark.note ? "underline underline-offset-4" : ""}` : "bg-transparent";
   return (
-    <mark data-mark={mark?.id} className={`rounded-sm box-decoration-clone text-inherit ${color} ${found ? "ring-2 ring-white/80" : ""}`}>
+    <mark data-mark={mark?.id} className={`rounded-[2px] box-decoration-clone text-inherit ${color} ${found ? "ring-1 ring-paper/80" : ""}`}>
       {text}
     </mark>
   );
@@ -382,7 +385,7 @@ function FirstTip({ text }: { text: string }) {
   }, [visible]);
   if (!visible) return null;
   return (
-    <p role="status" className="behind-sheet appear pointer-events-none absolute inset-x-6 bottom-32 mx-auto w-fit max-w-sm rounded-2xl glass px-4 py-2.5 text-center text-sm text-white/90 sm:bottom-20">
+    <p role="status" className="behind-sheet appear pointer-events-none absolute inset-x-6 bottom-32 mx-auto w-fit max-w-sm rounded-[4px] glass px-4 py-2.5 text-center text-[15px] text-paper/90 sm:bottom-20">
       {text}
     </p>
   );
