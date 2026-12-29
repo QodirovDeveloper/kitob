@@ -1,11 +1,10 @@
 "use client";
 
-import { Check, Copy, MessageSquareText, Trash2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { MessageSquareText, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { useSettings } from "@/hooks/useSettings";
 import { useIsPhone } from "@/hooks/useMediaQuery";
 import type { Anchor } from "@/hooks/useTextSelection";
-import { copyText } from "@/lib/copy";
 import { COLORS, type Color, type Highlight } from "@/lib/marks";
 import { IconButton } from "./ui";
 
@@ -20,22 +19,18 @@ type Props = {
   anchor: Anchor;
   /** Bosilgan belgi. Yangi tanlov bo'lsa, `undefined`. */
   mark?: Highlight;
-  /** Nusxa olinadigan matn. */
-  quote: string;
   onColor: (color: Color) => void;
   onNote: () => void;
   onRemove: () => void;
 };
 
-const WIDTH = 296;
+const WIDTH = 256;
 const HEIGHT = 48;
 
-/** Tanlangan matn yonida chiqadigan kichik panel: rang, eslatma, nusxa. */
-export function MarkToolbar({ anchor, mark, quote, onColor, onNote, onRemove }: Props) {
+/** Tanlangan matn yonida chiqadigan kichik panel: rang va eslatma. */
+export function MarkToolbar({ anchor, mark, onColor, onNote, onRemove }: Props) {
   const { t } = useSettings();
   const isPhone = useIsPhone();
-  const [copied, setCopied] = useState(false);
-  const copy = () => void copyText(quote).then(setCopied);
 
   // Telefonda panel pastda, bosh barmoq yonida turadi: matnni ham, telefonning o'z menyusini ham to'smaydi.
   if (isPhone) {
@@ -44,8 +39,7 @@ export function MarkToolbar({ anchor, mark, quote, onColor, onNote, onRemove }: 
         data-toolbar
         role="toolbar"
         aria-label={t.highlightWith}
-        className="appear fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 rounded-[4px] border border-paper/15 glass p-2 shadow-2xl select-none [animation-duration:150ms]"
-        onMouseDown={(event) => event.preventDefault()}
+        className="appear fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 rounded-[4px] border border-paper/15 glass p-2 shadow-2xl [animation-duration:150ms]"
       >
         {mark?.note && <NoteText note={mark.note} onClick={onNote} />}
         <div className="flex justify-around">
@@ -53,7 +47,6 @@ export function MarkToolbar({ anchor, mark, quote, onColor, onNote, onRemove }: 
         </div>
         <div className="mt-1 flex gap-2">
           <Action icon={<MessageSquareText />} name={t.note} onClick={onNote} />
-          <Action icon={copied ? <Check /> : <Copy />} name={copied ? t.copied : t.copyShort} onClick={copy} />
           {mark && <Action icon={<Trash2 />} name={t.remove} onClick={onRemove} />}
         </div>
       </div>
@@ -71,18 +64,13 @@ export function MarkToolbar({ anchor, mark, quote, onColor, onNote, onRemove }: 
       role="toolbar"
       aria-label={t.highlightWith}
       style={{ top, left, width: WIDTH }}
-      className="appear fixed z-20 rounded-[4px] border border-paper/15 glass shadow-2xl select-none [animation-duration:150ms]"
-      // Bosilganda tanlov yo'qolib qolmasin.
-      onMouseDown={(event) => event.preventDefault()}
+      className="appear fixed z-20 rounded-[4px] border border-paper/15 glass shadow-2xl [animation-duration:150ms]"
     >
       <div className="flex h-12 items-center justify-between px-2">
         <Colors current={mark?.color} onColor={onColor} />
         <span className="h-5 w-px bg-paper/15" />
         <IconButton label={t.note} onClick={onNote}>
           <MessageSquareText />
-        </IconButton>
-        <IconButton label={copied ? t.copied : t.copy} onClick={copy}>
-          {copied ? <Check /> : <Copy />}
         </IconButton>
         {mark && (
           <IconButton label={t.remove} onClick={onRemove}>

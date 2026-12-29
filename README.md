@@ -23,11 +23,12 @@ Production: `npm run build`, keyin `npm start`. Tekshirish: `npm run lint` va `n
 | `src/components/Reader.tsx` | O'qish ekrani |
 | `src/components/Controls.tsx` | Pastdagi ingichka boshqaruv qatori |
 | `src/components/BookSheet.tsx` | Mundarija, belgilar ro'yxati va qidiruv |
-| `src/components/MarkToolbar.tsx` | Matn tanlanganda chiqadigan panel: rang, eslatma, nusxa |
+| `src/components/MarkToolbar.tsx` | So'z tanlanganda chiqadigan panel: rang va eslatma |
 | `src/components/Backdrop.tsx` | Fon: video (ochilmasa, uning rasmi) yoki bir xil rang |
 | `src/hooks/useAutoScroll.ts` | Matnni yurgizish, pauza, surish, o'tish |
 | `src/hooks/useSettings.ts` | Tezlik, ovoz, fon, til va boshqa sozlamalar |
-| `src/hooks/useTextSelection.ts` | Tanlangan matnni kitobdagi joyga aylantiradi |
+| `src/hooks/useTextSelection.ts` | So'zlarni belgilash uchun tanlash (brauzer tanlovisiz) |
+| `src/hooks/useNoCopy.ts` | Saytdagi matndan nusxa olishni yopadi |
 | `src/lib/marks.ts` | Xatcho'p, rangli belgi va eslatmalar |
 | `src/lib/search.ts` | Kitob ichidan qidirish |
 | `src/lib/parse/` | PDF, EPUB va TXT dan matn ajratish |
@@ -55,12 +56,13 @@ Bo'sh joy: pauza. Chap/o'ng: oldingi/keyingi abzas. Yuqori/past: tezlik. Ekranga
 
 ## Belgilar
 
-Matnni sichqoncha bilan tanla, telefonda esa bosib tur: matn to'xtaydi va rang, eslatma, nusxa tugmalari chiqadi.
+Matnni sichqoncha bilan tanla, telefonda esa bosib tur: matn to'xtaydi va rang va eslatma tugmalari chiqadi.
 Belgini bossang, rangini o'zgartirish yoki o'chirish mumkin. Joyi "abzas + harf" ko'rinishida saqlanadi,
 shuning uchun shrift, til yoki ekran o'zgarsa ham o'z so'zlarida qoladi.
 
 ## Bilib qo'y
 
+- Saytdagi matndan nusxa olib bo'lmaydi, faqat yozish maydonlari odatdagidek ishlaydi. Ekran rasmi va brauzerning dasturchi oynasini esa sayt yopa olmaydi.
 - Skaner qilingan PDF ochilmaydi: unda matn yo'q, faqat rasm. Do'kon himoyalagan (DRM) EPUB ham ochilmaydi.
 - PDF da "abzas" degan narsa yo'q, uni satrlarning joylashuvidan taxmin qilamiz. EPUB doim aniqroq chiqadi.
 - Akkaunt qo'shmoqchi bo'lsang, `src/lib/storage.ts` dagi funksiyalarni API ga ulash kifoya, ekranlar o'zgarmaydi.

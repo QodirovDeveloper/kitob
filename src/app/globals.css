@@ -23,6 +23,10 @@ body {
   overflow: hidden;
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
+  /* Saytdagi matndan nusxa olinmaydi, shuning uchun u tanlanmaydi ham. Belgilash uchun: useTextSelection. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 button {
@@ -39,7 +43,12 @@ button {
   outline-offset: 3px;
 }
 
-/* Tanlangan matn. Boshqa joylarda (tugma, yozuv) tanlash kerak emas. */
+/* Faqat yozish maydonida matn tanlanadi. */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
 ::selection {
   background: rgb(180 195 200 / 0.4);
   color: #fff;
@@ -91,6 +100,14 @@ button {
   .slider::-moz-range-thumb {
     width: 16px;
     height: 16px;
+  }
+}
+
+/* Chop etish orqali ham matn chiqib ketmasin. */
+@media print {
+  .text-stage,
+  dialog {
+    display: none !important;
   }
 }
 

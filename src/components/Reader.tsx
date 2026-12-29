@@ -7,7 +7,7 @@ import { useMarks } from "@/hooks/useMarks";
 import { useIsPhone, useMediaQuery } from "@/hooks/useMediaQuery";
 import { updateSettings, useSettings } from "@/hooks/useSettings";
 import { useSleepTimer } from "@/hooks/useSleepTimer";
-import { toAnchor, useTextSelection, type Anchor } from "@/hooks/useTextSelection";
+import { rectToAnchor, SLOP, useTextSelection, type Anchor } from "@/hooks/useTextSelection";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import type { Strings } from "@/lib/i18n";
 import { isBookmarkIn, toOffset, toPieces, type Color, type Highlight, type Mark, type Piece, type Place, type TextRange } from "@/lib/marks";
@@ -57,6 +57,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
   const { marks, highlight, change, remove, toggleBookmark } = useMarks(book.id, book.blocks);
   const isBusy = sheet !== null || touched !== null || noteId !== null;
   const scroll = useRef<ScrollHandle>(null);
+  const selecting = useRef(false);
   const { stageRef, trackRef, active, percent, total, visible, from } = useAutoScroll({
     segments,
     startOffset,
@@ -64,10 +65,16 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
     speed,
     layoutKey: `${fontSize}-${font}-${spacing}-${width}`,
     onEnd: useCallback(() => setPlaying(false), []),
+    selecting,
     handle: scroll,
   });
   useWakeLock(playing);
-  const { selected, clear } = useTextSelection(trackRef, segments);
+  const { selected, clear } = useTextSelection({
+    stage: stageRef,
+    track: trackRef,
+    segments,
+    onSelecting: useCallback((now: boolean) => void (selecting.current = now), []),
+  });
   const touchedMark = marks.find((mark): mark is Highlight => mark.id === touched?.id);
   const noteMark = marks.find((mark): mark is Highlight => mark.id === noteId);
   const hasBookmark = marks.some((mark) => segments[active] && isBookmarkIn(mark, segments[active]));
@@ -154,13 +161,13 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
           if (selected) clear();
         }}
         onClick={(event) => {
-          const moved = Math.hypot(event.clientX - tap.current.x, event.clientY - tap.current.y) > 8;
+          const moved = Math.hypot(event.clientX - tap.current.x, event.clientY - tap.current.y) > SLOP;
           const target = (event.target as HTMLElement).closest<HTMLElement>("[data-mark]");
           setFound(null);
-          if (tap.current.hadSelection) return clear();
+          if (tap.current.hadSelection && !moved) return clear();
           if (moved || selected) return;
           if (touched) setTouched(null);
-          else if (target?.dataset.mark) setTouched({ id: target.dataset.mark, anchor: toAnchor(target.getBoundingClientRect()) });
+          else if (target?.dataset.mark) setTouched({ id: target.dataset.mark, anchor: rectToAnchor(target.getBoundingClientRect()) });
           else togglePlay();
         }}
       >
@@ -174,7 +181,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
               key={from + i}
               index={from + i}
               segment={segment}
-              pieces={toPieces(segment, marks, found)}
+              pieces={toPieces(segment, marks, found, selected?.range ?? null)}
               bookmarked={marks.some((mark) => isBookmarkIn(mark, segment))}
               opacity={opacityOf(segments, from + i, active)}
               warm={night}
@@ -196,7 +203,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
         </div>
       )}
 
-      <header className={`absolute inset-x-0 top-0 flex items-center select-none px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 ${chrome}`}>
+      <header className={`absolute inset-x-0 top-0 flex items-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 ${chrome}`}>
         {isPhone ? (
           <button type="button" onClick={onClose} aria-label={t.home} className="-ml-1 flex h-11 items-center gap-2 rounded-[3px] px-1 text-[15px] text-paper/85 active:bg-paper/10">
             <ArrowLeft className="size-[18px]" />
@@ -225,7 +232,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
         </div>
       </header>
 
-      <footer className={`absolute inset-x-0 bottom-0 select-none bg-linear-to-t from-ink/80 to-transparent pt-10 ${chrome}`}>
+      <footer className={`absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/80 to-transparent pt-10 ${chrome}`}>
         <Controls
           playing={playing}
           percent={percent}
@@ -239,10 +246,9 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
         />
       </footer>
 
-      {!isBusy && selected && (
+      {!isBusy && selected?.done && (
         <MarkToolbar
           anchor={selected.anchor}
-          quote={selected.range.text}
           onColor={(color: Color) => {
             highlight(selected.range, color);
             clear();
@@ -256,7 +262,6 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
           key={touched.id}
           anchor={touched.anchor}
           mark={touchedMark}
-          quote={touchedMark.text}
           onColor={(color: Color) => {
             change(touchedMark.id, { color });
             setTouched(null);
@@ -319,7 +324,7 @@ function SegmentText({ index, segment, pieces, bookmarked, opacity, warm, onLand
   return (
     <div style={{ opacity }} className="relative transition-opacity duration-700">
       {onLanded && <span onAnimationEnd={onLanded} className={`landed ${segment.kind === "heading" ? "top-[1.8em]" : "top-[0.7em]"}`} aria-hidden="true" />}
-      {bookmarked && <Bookmark className="absolute bottom-1 -left-4 size-3 text-mist select-none" fill="currentColor" aria-hidden="true" />}
+      {bookmarked && <Bookmark className="absolute bottom-1 -left-4 size-3 text-mist" fill="currentColor" aria-hidden="true" />}
       <Tag
         data-segment={index}
         className={`text-pretty break-words whitespace-pre-line [text-shadow:0_1px_12px_rgb(6_8_10/0.8)] ${spacing} ${warm ? "text-[#dccfb8]" : "text-paper"}`}
@@ -340,12 +345,17 @@ const HIGHLIGHT: Record<Color, string> = {
   pink: "bg-[#c793a0]/34 decoration-[#c793a0]",
 };
 
-function MarkedText({ piece: { text, mark, found } }: { piece: Piece }) {
-  if (!mark && !found) return text;
+/** Telefonda tanlovning ikki uchi: barmoq bilan surib, tanlovni uzaytirsa bo'ladi. */
+const HANDLE = "absolute hidden size-3 rounded-full bg-mist pointer-coarse:block";
+
+function MarkedText({ piece: { text, mark, found, selected, starts, ends } }: { piece: Piece }) {
+  if (!mark && !found && !selected) return text;
   const color = mark ? `cursor-pointer ${HIGHLIGHT[mark.color]} ${mark.note ? "underline underline-offset-4" : ""}` : "bg-transparent";
   return (
-    <mark data-mark={mark?.id} className={`rounded-[2px] box-decoration-clone text-inherit ${color} ${found ? "ring-1 ring-paper/80" : ""}`}>
+    <mark data-mark={mark?.id} className={`rounded-[2px] box-decoration-clone text-inherit ${selected ? "relative bg-mist/40" : color} ${found ? "ring-1 ring-paper/80" : ""}`}>
+      {starts && <span className={`${HANDLE} -top-2 -left-1.5`} />}
       {text}
+      {ends && <span className={`${HANDLE} -right-1.5 -bottom-2`} />}
     </mark>
   );
 }

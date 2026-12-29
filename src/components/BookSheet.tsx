@@ -1,9 +1,8 @@
 "use client";
 
-import { Bookmark, Copy, Search, Trash2 } from "lucide-react";
+import { Bookmark, Search, Trash2 } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSettings } from "@/hooks/useSettings";
-import { copyText } from "@/lib/copy";
 import type { Mark, TextRange } from "@/lib/marks";
 import { searchBook } from "@/lib/search";
 import type { Block } from "@/lib/types";
@@ -93,45 +92,29 @@ function Contents({ items, generated, offset, timeLeft, onSelect }: Props) {
 
 function Marks({ marks, percentOf, onOpenMark, onRemoveMark }: Props) {
   const { t } = useSettings();
-  const [copied, setCopied] = useState(false);
   if (marks.length === 0) return <Hint>{t.marksEmpty}</Hint>;
-
-  const highlights = marks.filter((mark) => mark.kind === "highlight");
-  const asText = highlights.map((mark) => mark.text + (mark.note ? `\n(${mark.note})` : "")).join("\n\n");
   return (
-    <>
-      <ul>
-        {marks.map((mark) => (
-          <li key={mark.id} className="flex items-start gap-1 border-t border-paper/10 first:border-t-0">
-            <button type="button" onClick={() => onOpenMark(mark)} className="flex min-w-0 flex-1 gap-3 py-3 text-left">
-              {mark.kind === "bookmark" ? (
-                <Bookmark className="mt-1 size-3.5 shrink-0 text-mist" fill="currentColor" aria-label={t.bookmark} />
-              ) : (
-                <span className={`mt-1.5 size-3 shrink-0 rounded-full ${SWATCH[mark.color]}`} />
-              )}
-              <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 font-serif text-[17px] leading-snug text-paper/90">{mark.text}</span>
-                {mark.kind === "highlight" && mark.note && <span className="mt-0.5 line-clamp-2 text-[15px] text-paper/70">{mark.note}</span>}
-              </span>
-              <Percent value={percentOf(mark)} />
-            </button>
-            <IconButton label={`${t.remove}: ${mark.text.slice(0, 30)}`} onClick={() => onRemoveMark(mark.id)} className="mt-0.5 text-paper/60!">
-              <Trash2 />
-            </IconButton>
-          </li>
-        ))}
-      </ul>
-      {highlights.length > 0 && (
-        <button
-          type="button"
-          onClick={() => void copyText(asText).then(setCopied)}
-          className="mt-2 flex h-11 items-center gap-2 text-[15px] text-paper/75 hover:text-paper"
-        >
-          <Copy className="size-4" />
-          {copied ? t.copied : t.copyAll}
-        </button>
-      )}
-    </>
+    <ul>
+      {marks.map((mark) => (
+        <li key={mark.id} className="flex items-start gap-1 border-t border-paper/10 first:border-t-0">
+          <button type="button" onClick={() => onOpenMark(mark)} className="flex min-w-0 flex-1 gap-3 py-3 text-left">
+            {mark.kind === "bookmark" ? (
+              <Bookmark className="mt-1 size-3.5 shrink-0 text-mist" fill="currentColor" aria-label={t.bookmark} />
+            ) : (
+              <span className={`mt-1.5 size-3 shrink-0 rounded-full ${SWATCH[mark.color]}`} />
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 font-serif text-[17px] leading-snug text-paper/90">{mark.text}</span>
+              {mark.kind === "highlight" && mark.note && <span className="mt-0.5 line-clamp-2 text-[15px] text-paper/70">{mark.note}</span>}
+            </span>
+            <Percent value={percentOf(mark)} />
+          </button>
+          <IconButton label={`${t.remove}: ${mark.text.slice(0, 30)}`} onClick={() => onRemoveMark(mark.id)} className="mt-0.5 text-paper/60!">
+            <Trash2 />
+          </IconButton>
+        </li>
+      ))}
+    </ul>
   );
 }
 

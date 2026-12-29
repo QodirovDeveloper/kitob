@@ -90,10 +90,10 @@ export function toOffset(segments: Segment[], place: Place): number {
   return segment.start + Math.min(segment.text.length, Math.max(0, place.char - segment.at));
 }
 
-/** Segment ichidagi bo'laklar: qaysi qismi oddiy, qaysi qismi belgilangan yoki qidiruvda topilgan. */
-export type Piece = { text: string; mark?: Highlight; found?: boolean };
+/** Segment ichidagi bo'laklar: qaysi qismi oddiy, qaysi qismi belgilangan, qidiruvda topilgan yoki hozir tanlangan. */
+export type Piece = { text: string; mark?: Highlight; found?: boolean; selected?: boolean; starts?: boolean; ends?: boolean };
 
-export function toPieces(segment: Segment, marks: Mark[], found: TextRange | null): Piece[] {
+export function toPieces(segment: Segment, marks: Mark[], found: TextRange | null, selected: TextRange | null): Piece[] {
   const length = segment.text.length;
   /** Oraliqning shu segmentga tushgan qismi, segment boshidan sanab. */
   const clip = (range: { start: Place; end: Place }): [number, number] | null => {
@@ -108,16 +108,21 @@ export function toPieces(segment: Segment, marks: Mark[], found: TextRange | nul
     return area ? [{ mark: mark as Highlight, area }] : [];
   });
   const foundArea = found && clip(found);
-  if (highlights.length === 0 && !foundArea) return [{ text: segment.text }];
+  const selectedArea = selected && clip(selected);
+  if (highlights.length === 0 && !foundArea && !selectedArea) return [{ text: segment.text }];
 
-  const edges = [0, length, ...highlights.flatMap(({ area }) => area), ...(foundArea ?? [])];
+  const edges = [0, length, ...highlights.flatMap(({ area }) => area), ...(foundArea ?? []), ...(selectedArea ?? [])];
   const cuts = [...new Set(edges)].sort((a, b) => a - b);
   return cuts.slice(1).map((to, i) => {
     const from = cuts[i];
+    const isIn = (area: [number, number] | null) => (area ? area[0] <= from && area[1] >= to : false);
     return {
       text: segment.text.slice(from, to),
-      mark: highlights.find(({ area }) => area[0] <= from && area[1] >= to)?.mark,
-      found: foundArea ? foundArea[0] <= from && foundArea[1] >= to : false,
+      mark: highlights.find(({ area }) => isIn(area))?.mark,
+      found: isIn(foundArea),
+      selected: isIn(selectedArea),
+      starts: isIn(selectedArea) && selected?.start.block === segment.block && selected.start.char === segment.at + from,
+      ends: isIn(selectedArea) && selected?.end.block === segment.block && selected.end.char === segment.at + to,
     };
   });
 }

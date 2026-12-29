@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useNoCopy } from "@/hooks/useNoCopy";
 import { useRainSound } from "@/hooks/useRainSound";
 import { useSettings } from "@/hooks/useSettings";
 import type { Book } from "@/lib/types";
@@ -10,6 +11,7 @@ import { Reader } from "./Reader";
 
 export function App() {
   const settings = useSettings();
+  useNoCopy();
   const [book, setBook] = useState<Book | null>(null);
   const sound = useRainSound(settings.rain, settings.volume);
 

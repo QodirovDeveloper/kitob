@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref, type RefObject } from "react";
 import { segmentAt, totalLength, type Segment } from "@/lib/segments";
 
 /** O'qilayotgan satr ekranning shu balandligida turadi (0 tepasi, 1 pasti). */
@@ -33,6 +33,8 @@ type Options = {
   /** Matn kengligi yoki harf o'lchami o'zgarganda qayta o'lchash uchun. */
   layoutKey: string;
   onEnd: () => void;
+  /** O'quvchi so'z tanlayapti: matn joyida tursin. */
+  selecting: RefObject<boolean>;
   handle: Ref<ScrollHandle>;
 };
 
@@ -42,7 +44,7 @@ type Options = {
  * Oddiy scroll o'rniga `transform` ishlatamiz: u pikselning bir qismiga ham suriladi,
  * shuning uchun sekin tezlikda matn sakramaydi.
  */
-export function useAutoScroll({ segments, startOffset, playing, speed, layoutKey, onEnd, handle }: Options) {
+export function useAutoScroll({ segments, startOffset, playing, speed, layoutKey, onEnd, selecting, handle }: Options) {
   const total = useMemo(() => totalLength(segments), [segments]);
   const stageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -159,7 +161,7 @@ export function useAutoScroll({ segments, startOffset, playing, speed, layoutKey
         return;
       }
 
-      if (held.current || hasSelection(stageRef.current)) {
+      if (held.current || selecting.current) {
         velocity.current = 0;
         return;
       }
@@ -180,7 +182,7 @@ export function useAutoScroll({ segments, startOffset, playing, speed, layoutKey
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [move, onEnd, playing, publish, segments, spanOf, speed]);
+  }, [move, onEnd, playing, publish, segments, selecting, spanOf, speed]);
 
   // Qo'lda surish: barmoq yoki g'ildirak bilan. Sichqoncha bilan tortish matnni tanlaydi.
   useEffect(() => {
@@ -203,7 +205,7 @@ export function useAutoScroll({ segments, startOffset, playing, speed, layoutKey
     };
     const onMove = (event: PointerEvent) => {
       if (event.buttons === 0) held.current = false; // tugma oyna tashqarisida qo'yib yuborilgan
-      if (pointer?.id !== event.pointerId || hasSelection(stage)) return;
+      if (pointer?.id !== event.pointerId || selecting.current) return;
       const distance = pointer.y - event.clientY;
       const seconds = Math.max(0.004, (event.timeStamp - pointer.at) / 1000);
       fling.current = fling.current * 0.5 + (distance / seconds) * 0.5;
@@ -229,7 +231,7 @@ export function useAutoScroll({ segments, startOffset, playing, speed, layoutKey
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [move]);
+  }, [move, selecting]);
 
   useImperativeHandle(
     handle,
@@ -255,12 +257,6 @@ export function useAutoScroll({ segments, startOffset, playing, speed, layoutKey
   );
 
   return { stageRef, trackRef, active, percent, total, visible: segments.slice(from, to), from };
-}
-
-/** Faqat kitob matnidagi tanlov hisob: boshqa joyda tanlangan yozuv matnni to'xtatib qo'ymasin. */
-function hasSelection(stage: HTMLElement | null): boolean {
-  const selection = document.getSelection();
-  return selection?.isCollapsed === false && !!stage?.contains(selection.anchorNode);
 }
 
 function toPosition(segments: Segment[], offset: number): Position {
