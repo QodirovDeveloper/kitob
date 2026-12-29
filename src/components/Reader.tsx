@@ -1,10 +1,10 @@
 "use client";
 
-import { Bookmark, ArrowLeft, Moon, RotateCcw, Settings2 } from "lucide-react";
+import { ArrowLeft, Bookmark, CircleHelp, Moon, RotateCcw, Settings2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LETTERS_PER_SECOND, useAutoScroll, type ScrollHandle } from "@/hooks/useAutoScroll";
 import { useMarks } from "@/hooks/useMarks";
-import { useIsPhone, useMediaQuery } from "@/hooks/useMediaQuery";
+import { useIsPhone } from "@/hooks/useMediaQuery";
 import { updateSettings, useSettings } from "@/hooks/useSettings";
 import { useSleepTimer } from "@/hooks/useSleepTimer";
 import { rectToAnchor, SLOP, useTextSelection, type Anchor } from "@/hooks/useTextSelection";
@@ -15,15 +15,20 @@ import { segmentAt, toSegments, type Segment } from "@/lib/segments";
 import { getProgress, readLocal, saveProgress, writeLocal } from "@/lib/storage";
 import type { Book } from "@/lib/types";
 import { BookSheet, type ContentsItem } from "./BookSheet";
-import { Brand } from "./Brand";
 import { Controls, nextSpeed, RainMenu } from "./Controls";
+import { HelpSheet } from "./HelpSheet";
 import { MarkToolbar } from "./MarkToolbar";
 import { NoteSheet } from "./NoteSheet";
 import { SettingsSheet } from "./SettingsSheet";
-import { IconButton } from "./ui";
+import { NamedButton } from "./ui";
 
-const HIDE_AFTER_MS = 3000;
+const HIDE_AFTER_MS = 4000;
 const SAVE_EVERY_MS = 2000;
+const NOTICE_MS = 4000;
+
+/** Maslahatlar bir marta ko'rsatilgani shu yerda eslab qolinadi. */
+const HELP_SEEN = "reading-rain:help-seen";
+const MARK_SEEN = "reading-rain:mark-tip-seen";
 
 const LINE_HEIGHT = { tight: 1.5, normal: 1.7, loose: 2.05 };
 const COLUMN = { narrow: "w-[76%] max-w-md", normal: "w-[86%] max-w-2xl", wide: "w-[92%] max-w-4xl" };
@@ -44,14 +49,14 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
     return saved && saved.percent < 99.9 ? saved.offset : 0;
   });
   const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [sheet, setSheet] = useState<"book" | "settings" | null>(null);
+  const [sheet, setSheet] = useState<"book" | "settings" | "help" | null>(() => (readLocal<boolean>(HELP_SEEN) ? null : "help"));
   const [touched, setTouched] = useState<{ id: string; anchor: Anchor } | null>(null);
   const [noteId, setNoteId] = useState<string | null>(null);
   const [found, setFound] = useState<TextRange | null>(null);
   /** Mundarija, belgi yoki qidiruvdan kelingan abzas: bir zum yorishib, qayerga o'tilganini ko'rsatadi. */
   const [landed, setLanded] = useState<number | null>(null);
   const isPhone = useIsPhone();
-  const isTouch = useMediaQuery("(pointer: coarse)");
+  const { notice, notify } = useNotice();
   const fontSize = Math.round((isPhone ? 22 : 27) * textScale);
 
   const { marks, highlight, change, remove, toggleBookmark } = useMarks(book.id, book.blocks);
@@ -125,7 +130,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
   const here = segments[active];
   const offset = here ? Math.min(here.start + here.text.length, Math.max(here.start, (percent / 100) * total)) : 0;
   const minutesTo = (end: number) => Math.max(1, Math.round((end - offset) / (LETTERS_PER_SECOND * speed) / 60));
-  const chapterEnd = contents.generated ? total : (contents.items.find((item) => item.offset > offset + 1)?.offset ?? total);
+  const chapterEnd = contents.generated ? undefined : contents.items.find((item) => item.offset > offset + 1)?.offset;
   const placeOffset = (place: Place) => toOffset(segments, place);
 
   const jump = (target: number) => {
@@ -191,7 +196,11 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
         </div>
       </div>
 
-      {!finished && <FirstTip text={isTouch ? t.tipTouch : t.tipMouse} />}
+      {notice && !isBusy && !selected && (
+        <p key={notice.at} role="status" className="appear pointer-events-none absolute inset-x-6 bottom-36 mx-auto w-fit max-w-sm rounded-[4px] glass px-4 py-2.5 text-center text-[15px] text-paper/90 sm:bottom-28">
+          {notice.text}
+        </p>
+      )}
 
       {finished && (
         <div className="appear absolute inset-x-0 top-[46%] flex flex-col items-center gap-2">
@@ -204,31 +213,35 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
       )}
 
       <header className={`absolute inset-x-0 top-0 flex items-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 ${chrome}`}>
-        {isPhone ? (
-          <button type="button" onClick={onClose} aria-label={t.home} className="-ml-1 flex h-11 items-center gap-2 rounded-[3px] px-1 text-[15px] text-paper/85 active:bg-paper/10">
-            <ArrowLeft className="size-[18px]" />
-            {t.library}
-          </button>
-        ) : (
-          <>
-            <Brand label={t.home} onClick={onClose} />
-            <p className="pointer-events-none absolute left-1/2 max-w-[40%] -translate-x-1/2 truncate font-serif text-[15px] text-paper/60">{book.title}</p>
-          </>
-        )}
-        <div className="ml-auto flex gap-1">
-          <IconButton label={t.bookmark} aria-pressed={hasBookmark} onClick={() => toggleBookmark(segments[active])}>
+        <button type="button" onClick={onClose} aria-label={t.home} className="-ml-1 flex h-11 items-center gap-2 rounded-[3px] px-1 text-[15px] whitespace-nowrap text-paper/85 transition hover:text-paper active:bg-paper/10 sm:px-2">
+          <ArrowLeft className="size-[18px]" />
+          {t.library}
+        </button>
+        {!isPhone && <p className="pointer-events-none absolute left-1/2 max-w-[34%] -translate-x-1/2 truncate font-serif text-[15px] text-paper/60">{book.title}</p>}
+        <div className="ml-auto flex sm:gap-1">
+          <NamedButton
+            name={t.bookmark}
+            aria-pressed={hasBookmark}
+            onClick={() => {
+              toggleBookmark(segments[active]);
+              notify(hasBookmark ? t.bookmarkOff : t.bookmarkOn);
+            }}
+          >
             <Bookmark className={hasBookmark ? "text-mist" : ""} fill={hasBookmark ? "currentColor" : "none"} />
-          </IconButton>
+          </NamedButton>
           {isPhone ? (
             <RainMenu sleepMinutes={sleep.minutesLeft} onSleep={sleep.start} />
           ) : (
-            <IconButton label={t.night} aria-pressed={night} onClick={() => updateSettings({ night: !night })}>
+            <NamedButton name={t.night} aria-pressed={night} onClick={() => updateSettings({ night: !night })}>
               <Moon className={night ? "text-[#dccfb8]" : ""} fill={night ? "currentColor" : "none"} />
-            </IconButton>
+            </NamedButton>
           )}
-          <IconButton label={t.settings} onClick={() => setSheet("settings")}>
+          <NamedButton name={t.settings} onClick={() => setSheet("settings")}>
             <Settings2 />
-          </IconButton>
+          </NamedButton>
+          <NamedButton name={t.help} onClick={() => setSheet("help")}>
+            <CircleHelp />
+          </NamedButton>
         </div>
       </header>
 
@@ -236,7 +249,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
         <Controls
           playing={playing}
           percent={percent}
-          timeLeft={formatMinutes(minutesTo(chapterEnd), t)}
+          timeLeft={formatMinutes(minutesTo(total), t)}
           sleepMinutes={sleep.minutesLeft}
           onSleep={sleep.start}
           onPlayPause={togglePlay}
@@ -252,6 +265,9 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
           onColor={(color: Color) => {
             highlight(selected.range, color);
             clear();
+            // Belgilar qayerda turishini faqat birinchi marta aytamiz.
+            if (!readLocal<boolean>(MARK_SEEN)) notify(t.markSaved);
+            writeLocal(MARK_SEEN, true);
           }}
           onNote={() => openNote(highlight(selected.range, "yellow").id)}
           onRemove={clear}
@@ -290,6 +306,7 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
           generated={contents.generated}
           offset={offset}
           timeLeft={formatMinutes(minutesTo(total), t)}
+          chapterTimeLeft={chapterEnd === undefined ? null : formatMinutes(minutesTo(chapterEnd), t)}
           marks={marks}
           percentOf={({ start }) => (placeOffset(start) / Math.max(1, total)) * 100}
           onClose={() => setSheet(null)}
@@ -303,6 +320,14 @@ export function Reader({ book, onClose, onInteract, onSleep }: Props) {
         />
       )}
       {sheet === "settings" && <SettingsSheet onClose={() => setSheet(null)} />}
+      {sheet === "help" && (
+        <HelpSheet
+          onClose={() => {
+            writeLocal(HELP_SEEN, true);
+            setSheet(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -381,24 +406,16 @@ function toContents(book: Book, segments: Segment[], total: number): { items: Co
   return { generated: true, items: [...new Set(starts)].map((segment) => item(segment.text, segment.start)) };
 }
 
-const TIP_KEY = "reading-rain:tip-seen";
-const TIP_MS = 8000;
-
-/** Birinchi marta kitob ochilganda bir qator maslahat, keyin boshqa chiqmaydi. */
-function FirstTip({ text }: { text: string }) {
-  const [visible, setVisible] = useState(() => !readLocal<boolean>(TIP_KEY));
+/** Bosilgan tugma nima qilganini bir zumga aytib turadi. */
+function useNotice() {
+  const [notice, setNotice] = useState<{ text: string; at: number } | null>(null);
+  const notify = useCallback((text: string) => setNotice({ text, at: Date.now() }), []);
   useEffect(() => {
-    if (!visible) return;
-    writeLocal(TIP_KEY, true);
-    const timer = setTimeout(() => setVisible(false), TIP_MS);
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), NOTICE_MS);
     return () => clearTimeout(timer);
-  }, [visible]);
-  if (!visible) return null;
-  return (
-    <p role="status" className="behind-sheet appear pointer-events-none absolute inset-x-6 bottom-32 mx-auto w-fit max-w-sm rounded-[4px] glass px-4 py-2.5 text-center text-[15px] text-paper/90 sm:bottom-20">
-      {text}
-    </p>
-  );
+  }, [notice]);
+  return { notice, notify };
 }
 
 function formatMinutes(minutes: number, t: Strings): string {

@@ -20,6 +20,22 @@ export function IconButton({ label, className = "", children, ...props }: IconBu
   );
 }
 
+type NamedButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { name: string };
+
+/** Belgisi ustida, nomi ostida turadigan tugma: nima qilishi bosmasdan ham tushunarli. */
+export function NamedButton({ name, className = "", children, ...props }: NamedButtonProps) {
+  return (
+    <button
+      type="button"
+      className={`flex h-12 min-w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[3px] px-1 text-paper/85 transition hover:bg-paper/10 hover:text-paper sm:min-w-16 sm:px-2 [&_svg]:size-[18px] ${className}`}
+      {...props}
+    >
+      <span className="grid h-5 place-items-center">{children}</span>
+      <span className="text-xs whitespace-nowrap text-paper/75">{name}</span>
+    </button>
+  );
+}
+
 /** Sahifadagi eng muhim bitta tugma. */
 export function PrimaryButton({ className = "", type = "button", ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (

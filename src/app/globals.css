@@ -140,7 +140,7 @@ textarea {
 
 /* Matn tepada va pastda tugmalar ostiga silliq singib ketadi. */
 .text-stage {
-  --under-controls: 72px;
+  --under-controls: 84px;
   mask-image: linear-gradient(
     to bottom,
     transparent 56px,
@@ -151,7 +151,7 @@ textarea {
 }
 @media (max-width: 639px) {
   .text-stage {
-    --under-controls: 116px;
+    --under-controls: 124px;
   }
 }
 /* Yonboshlagan telefon: joy kam, matn tugmalar ostidan ham ko'rinib tursin. */

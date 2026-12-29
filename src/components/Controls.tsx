@@ -1,17 +1,17 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, List, Pause, Play, Volume2, VolumeX } from "lucide-react";
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useIsPhone } from "@/hooks/useMediaQuery";
 import { updateSettings, useSettings } from "@/hooks/useSettings";
-import { IconButton, Sheet, Slider, Switch } from "./ui";
+import { NamedButton, Sheet, Slider, Switch } from "./ui";
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
 
 type Props = {
   playing: boolean;
   percent: number;
-  /** "12 daq": bo'lim oxirigacha qolgan vaqt. */
+  /** "12 daq": kitob oxirigacha qolgan vaqt. */
   timeLeft: string;
   sleepMinutes: number;
   onSleep: (minutes: number) => void;
@@ -29,27 +29,27 @@ export function Controls(props: Props) {
 function WideControls(props: Props) {
   const { t } = useSettings();
   return (
-    <div className="mx-auto flex w-full max-w-3xl items-center gap-1 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <IconButton label={t.back} onClick={() => props.onSkip(-1)}>
+    <div className="mx-auto flex w-full max-w-4xl items-center gap-1 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <NamedButton name={t.backShort} aria-label={t.back} title={t.back} onClick={() => props.onSkip(-1)}>
         <ChevronLeft />
-      </IconButton>
-      <PlayButton {...props} className="size-10!" />
-      <IconButton label={t.forward} onClick={() => props.onSkip(1)}>
+      </NamedButton>
+      <PlayButton {...props} />
+      <NamedButton name={t.forwardShort} aria-label={t.forward} title={t.forward} onClick={() => props.onSkip(1)}>
         <ChevronRight />
-      </IconButton>
-      <div className="mx-2 flex flex-1 items-center gap-3">
+      </NamedButton>
+      <div className="mx-3 flex flex-1 items-center gap-3">
         <ProgressLine {...props} />
       </div>
-      <IconButton label={t.book} onClick={props.onContents}>
+      <NamedButton name={t.contents} onClick={props.onContents}>
         <List />
-      </IconButton>
+      </NamedButton>
       <SpeedMenu />
       <RainMenu {...props} />
     </div>
   );
 }
 
-/** Telefon: hammasi bosh barmoq yetadigan joyda, tugmalar ostida nomi yozilgan. */
+/** Telefon: hammasi bosh barmoq yetadigan joyda. */
 function PhoneControls(props: Props) {
   const { t } = useSettings();
   return (
@@ -57,15 +57,15 @@ function PhoneControls(props: Props) {
       <div className="flex items-center gap-3">
         <ProgressLine {...props} />
       </div>
-      <div className="grid grid-cols-5 items-center">
-        <NamedButton name={t.book} onClick={props.onContents}>
+      <div className="-mx-2 grid grid-cols-5 items-center">
+        <NamedButton name={t.contents} onClick={props.onContents}>
           <List />
         </NamedButton>
-        <NamedButton name={t.backShort} onClick={() => props.onSkip(-1)}>
+        <NamedButton name={t.backShort} aria-label={t.back} onClick={() => props.onSkip(-1)}>
           <ChevronLeft />
         </NamedButton>
-        <PlayButton {...props} className="mx-auto size-[46px]! [&_svg]:size-5!" />
-        <NamedButton name={t.forwardShort} onClick={() => props.onSkip(1)}>
+        <PlayButton {...props} />
+        <NamedButton name={t.forwardShort} aria-label={t.forward} onClick={() => props.onSkip(1)}>
           <ChevronRight />
         </NamedButton>
         <SpeedMenu />
@@ -74,12 +74,16 @@ function PhoneControls(props: Props) {
   );
 }
 
-function PlayButton({ playing, onPlayPause, className }: Pick<Props, "playing" | "onPlayPause"> & { className: string }) {
+/** Eng ko'p bosiladigan tugma: doira ichida, ostida hozir nima qilishi yozilgan. */
+function PlayButton({ playing, onPlayPause }: Pick<Props, "playing" | "onPlayPause">) {
   const { t } = useSettings();
   return (
-    <IconButton label={playing ? t.pause : t.play} className={`rounded-full! border border-paper/40 text-paper! hover:border-paper/70 ${className}`} onClick={onPlayPause}>
-      {playing ? <Pause fill="currentColor" strokeWidth={0} /> : <Play className="ml-0.5" fill="currentColor" strokeWidth={0} />}
-    </IconButton>
+    <button type="button" onClick={onPlayPause} className="group flex h-16 flex-col items-center justify-center gap-1 text-paper sm:w-24">
+      <span className="grid size-10 place-items-center rounded-full border border-paper/40 transition group-hover:border-paper/70 group-hover:bg-paper/10 group-active:scale-95 [&_svg]:size-[18px]">
+        {playing ? <Pause fill="currentColor" strokeWidth={0} /> : <Play className="ml-0.5" fill="currentColor" strokeWidth={0} />}
+      </span>
+      <span className="text-xs whitespace-nowrap text-paper/75">{playing ? t.pause : t.play}</span>
+    </button>
   );
 }
 
@@ -88,26 +92,10 @@ function ProgressLine({ percent, timeLeft, onSeek }: Pick<Props, "percent" | "ti
   return (
     <>
       <Slider label={t.progress} max={100} step={0.1} thumb={10} value={percent} valueText={`${Math.round(percent)}%`} onChange={onSeek} />
-      <span className="shrink-0 text-right text-sm whitespace-nowrap text-paper/80 tabular-nums" title={`${t.chapterLeft} ${timeLeft}`}>
-        {Math.round(percent)}% <span className="text-paper/60">· {timeLeft}</span>
+      <span className="shrink-0 text-right text-sm whitespace-nowrap text-paper/80 tabular-nums">
+        {Math.round(percent)}% <span className="text-paper/60">· {timeLeft} {t.left}</span>
       </span>
     </>
-  );
-}
-
-type NamedButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { name: string };
-
-/** Belgisi ustida, nomi ostida turadigan tugma. */
-function NamedButton({ name, children, ...props }: NamedButtonProps) {
-  return (
-    <button
-      type="button"
-      className="flex h-12 flex-col items-center justify-center gap-0.5 rounded-[3px] text-paper/85 active:bg-paper/10 [&_svg]:size-[18px]"
-      {...props}
-    >
-      <span className="grid h-5 place-items-center">{children}</span>
-      <span className="text-xs text-paper/75">{name}</span>
-    </button>
   );
 }
 
@@ -121,22 +109,25 @@ function SpeedMenu() {
       button={<span className="text-[15px] tabular-nums">{formatSpeed(speed)}</span>}
     >
       {(close) => (
-        <div role="menu" aria-label={t.speed} className="w-20 max-sm:grid max-sm:w-full max-sm:grid-cols-4 max-sm:gap-2">
-          {SPEEDS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="menuitemradio"
-              aria-checked={value === speed}
-              onClick={() => {
-                updateSettings({ speed: value });
-                close();
-              }}
-              className={`block h-9 w-full rounded-[3px] text-center text-[15px] tabular-nums max-sm:h-11 max-sm:border ${value === speed ? "bg-paper font-medium text-ink max-sm:border-paper" : "text-paper/75 hover:bg-paper/10 max-sm:border-paper/20"}`}
-            >
-              {formatSpeed(value)}
-            </button>
-          ))}
+        <div className="w-64 p-2 max-sm:w-full max-sm:p-0">
+          <p className="mb-3 text-sm leading-snug text-paper/70 max-sm:text-[15px]">{t.speedHint}</p>
+          <div role="menu" aria-label={t.speed} className="grid grid-cols-4 gap-2">
+            {SPEEDS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={value === speed}
+                onClick={() => {
+                  updateSettings({ speed: value });
+                  close();
+                }}
+                className={`h-9 rounded-[3px] border text-[15px] tabular-nums max-sm:h-11 ${value === speed ? "border-paper bg-paper font-medium text-ink" : "border-paper/20 text-paper/75 hover:bg-paper/10"}`}
+              >
+                {formatSpeed(value)}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </Popover>
@@ -149,28 +140,32 @@ export function RainMenu({ sleepMinutes, onSleep }: Pick<Props, "sleepMinutes" |
   const { t, rain, volume } = useSettings();
   const silent = !rain || volume === 0;
   return (
-    <Popover title={t.sound} label={t.sound} button={silent ? <VolumeX /> : <Volume2 />}>
+    <Popover title={t.sound} name={t.soundShort} label={t.sound} button={silent ? <VolumeX /> : <Volume2 />}>
       {() => (
-        <div className="flex w-56 flex-col gap-2 px-3 py-2 text-[15px] max-sm:w-full max-sm:gap-4 max-sm:px-0 max-sm:text-base">
+        <div className="flex w-64 flex-col gap-2 px-3 py-2 text-[15px] max-sm:w-full max-sm:gap-4 max-sm:px-0 max-sm:text-base">
           <div className="flex items-center justify-between">
             <span>{t.rain}</span>
             <Switch label={t.rain} checked={rain} onChange={(on) => updateSettings({ rain: on })} />
           </div>
-          <Slider label={t.volume} max={1} step={0.01} thumb={12} value={volume} valueText={`${Math.round(volume * 100)}%`} onChange={(value) => updateSettings({ volume: value })} />
+          <div>
+            <p>{t.volume}</p>
+            <Slider label={t.volume} max={1} step={0.01} thumb={12} value={volume} valueText={`${Math.round(volume * 100)}%`} onChange={(value) => updateSettings({ volume: value })} />
+          </div>
           <div className="flex items-center justify-between border-t border-paper/10 pt-2 max-sm:pt-4">
             <span>{t.sleep}</span>
-            {sleepMinutes > 0 && <span className="text-paper/60 tabular-nums">{sleepMinutes} {t.minute}</span>}
+            {sleepMinutes > 0 && <span className="text-paper/70 tabular-nums">{sleepMinutes} {t.minute} {t.left}</span>}
           </div>
-          <div className="flex justify-between max-sm:grid max-sm:grid-cols-4 max-sm:gap-2">
+          <p className="-mt-1 text-sm leading-snug text-paper/70 max-sm:-mt-3 max-sm:text-[15px]">{t.sleepHint}</p>
+          <div className="grid grid-cols-4 gap-2">
             {SLEEP.map((minutes) => (
               <button
                 key={minutes}
                 type="button"
                 aria-label={`${t.sleep}: ${minutes || t.off}`}
                 onClick={() => onSleep(minutes)}
-                className="h-9 min-w-11 rounded-[3px] border border-paper/20 px-2 text-[15px] tabular-nums hover:bg-paper/10 max-sm:h-11"
+                className="h-9 rounded-[3px] border border-paper/20 text-sm whitespace-nowrap tabular-nums hover:bg-paper/10 max-sm:h-11"
               >
-                {minutes || t.off}
+                {minutes ? `${minutes} ${t.minute}` : t.off}
               </button>
             ))}
           </div>
@@ -183,8 +178,8 @@ export function RainMenu({ sleepMinutes, onSleep }: Pick<Props, "sleepMinutes" |
 type PopoverProps = {
   title: string;
   label: string;
-  /** Telefondagi pastki qatorda tugma ostida yoziladigan nom. */
-  name?: string;
+  /** Tugma ostida yoziladigan qisqa nom. */
+  name: string;
   button: ReactNode;
   children: (close: () => void) => ReactNode;
 };
@@ -213,15 +208,9 @@ function Popover({ title, label, name, button, children }: PopoverProps) {
     const toggle = { "aria-haspopup": "dialog", "aria-label": label, onClick: () => setOpen(true) } as const;
     return (
       <>
-        {name ? (
-          <NamedButton name={name} {...toggle}>
-            {button}
-          </NamedButton>
-        ) : (
-          <IconButton label={label} {...toggle}>
-            {button}
-          </IconButton>
-        )}
+        <NamedButton name={name} {...toggle}>
+          {button}
+        </NamedButton>
         {open && (
           <Sheet title={title} closeLabel={t.close} onClose={() => setOpen(false)}>
             {children(() => setOpen(false))}
@@ -233,11 +222,11 @@ function Popover({ title, label, name, button, children }: PopoverProps) {
 
   return (
     <div ref={ref} className="relative">
-      <IconButton label={label} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <NamedButton name={name} aria-label={label} title={label} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(!open)}>
         {button}
-      </IconButton>
+      </NamedButton>
       {open && (
-        <div data-popover className="absolute right-0 bottom-11 z-10 rounded-[4px] border border-paper/15 glass p-1 shadow-2xl">
+        <div data-popover className="absolute right-0 bottom-14 z-10 rounded-[4px] border border-paper/15 glass p-1 shadow-2xl">
           {children(() => setOpen(false))}
         </div>
       )}

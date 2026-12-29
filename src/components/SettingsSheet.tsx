@@ -9,6 +9,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { t, lang, night, textScale, font, spacing, width, autoHide } = useSettings();
   return (
     <Sheet title={t.settings} closeLabel={t.close} onClose={onClose}>
+      <p className="mb-2">{t.backgrounds}</p>
       <BackgroundPicker />
       <div className="mt-4 flex flex-col">
         <Row label={`${t.textSize}: ${Math.round(textScale * 100)}%`} wide>
@@ -35,7 +36,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             onChange={(value) => updateSettings({ width: value })}
           />
         </Row>
-        <Row label={t.night}>
+        <Row label={t.night} hint={t.nightHint}>
           <Switch label={t.night} checked={night} onChange={(on) => updateSettings({ night: on })} />
         </Row>
         <Row label={t.autoHide}>
@@ -49,10 +50,13 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Row({ label, wide = false, children }: { label: string; wide?: boolean; children: ReactNode }) {
+function Row({ label, hint, wide = false, children }: { label: string; hint?: string; wide?: boolean; children: ReactNode }) {
   return (
     <div className={`border-t border-paper/10 py-2 ${wide ? "pt-3" : "flex min-h-13 items-center justify-between gap-4"}`}>
-      <p>{label}</p>
+      <div>
+        <p>{label}</p>
+        {hint && <p className="mt-0.5 text-sm leading-snug text-paper/65">{hint}</p>}
+      </div>
       {children}
     </div>
   );

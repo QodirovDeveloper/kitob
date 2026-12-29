@@ -26,8 +26,8 @@ export type Background = VideoBackground | PlainBackground;
  * Ro'yxatdagi birinchi fon asosiy hisoblanadi.
  */
 export const BACKGROUNDS: Background[] = [
-  video("kitobFon1", { uz: "Oyna", en: "Window" }),
-  { kind: "plain", id: "sepia", name: { uz: "Sepiya", en: "Sepia" }, color: "#2b2219" },
+  video("kitobFon1", { uz: "Yomgʻirli oyna", en: "Rainy window" }),
+  { kind: "plain", id: "sepia", name: { uz: "Jigarrang", en: "Brown" }, color: "#2b2219" },
   { kind: "plain", id: "black", name: { uz: "Qora", en: "Black" }, color: "#08090b" },
 ];
 

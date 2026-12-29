@@ -8,9 +8,10 @@ import { SAMPLE_TEXT, SAMPLE_TITLE } from "@/lib/sample";
 import { deleteBook, getBook, getProgress, listBooks, saveBook } from "@/lib/storage";
 import type { Book, BookInfo, BookSource, ParsedBook } from "@/lib/types";
 import { Brand } from "./Brand";
+import { Steps } from "./HelpSheet";
 import { PasteSheet } from "./PasteSheet";
 import { SettingsSheet } from "./SettingsSheet";
-import { IconButton, PrimaryButton } from "./ui";
+import { NamedButton, PrimaryButton } from "./ui";
 
 type Props = {
   onOpen: (book: Book) => void;
@@ -82,20 +83,21 @@ export function Home({ onOpen, onInteract }: Props) {
 
       <div className="behind-sheet mx-auto flex min-h-full max-w-6xl flex-col px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 sm:px-10 sm:pt-6 transition-opacity">
         <header className="flex items-center">
-          <Brand label={t.home} />
+          <Brand />
           <div className="ml-auto flex gap-1">
-            <IconButton label={t.night} aria-pressed={night} onClick={() => updateSettings({ night: !night })}>
+            <NamedButton name={t.night} aria-pressed={night} onClick={() => updateSettings({ night: !night })}>
               <Moon className={night ? "text-[#dccfb8]" : ""} fill={night ? "currentColor" : "none"} />
-            </IconButton>
-            <IconButton label={t.settings} onClick={() => setSheet("settings")}>
+            </NamedButton>
+            <NamedButton name={t.settings} onClick={() => setSheet("settings")}>
               <Settings2 />
-            </IconButton>
+            </NamedButton>
           </div>
         </header>
 
-        <div className={`grid flex-1 content-start gap-x-24 gap-y-14 pt-[14vh] sm:content-center sm:py-12 ${books.length > 0 ? "lg:grid-cols-2 lg:items-center" : ""}`}>
+        <div className={`grid flex-1 content-start gap-x-24 gap-y-12 pt-[8vh] sm:content-center sm:py-10 ${books.length > 0 ? "lg:grid-cols-2 lg:items-center" : ""}`}>
           <section>
             <h1 className="max-w-[14ch] font-serif text-[42px] leading-[1.1] text-balance sm:text-6xl">{t.tagline}</h1>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-paper/85">{t.intro}</p>
             {loading ? (
               <div role="status" className="mt-9 flex items-center gap-3 text-base">
                 <Loader2 className="size-5 shrink-0 animate-spin" />
@@ -106,20 +108,20 @@ export function Home({ onOpen, onInteract }: Props) {
               </div>
             ) : (
               <>
-                <PrimaryButton onClick={() => inputRef.current?.click()} className="mt-9 max-sm:h-12 max-sm:w-full sm:w-fit sm:px-8">
+                <PrimaryButton onClick={() => inputRef.current?.click()} className="mt-7 max-sm:h-12 max-sm:w-full sm:w-fit sm:px-8">
                   {t.dropButton}
                 </PrimaryButton>
-                <p className="mt-3 text-[15px] text-paper/70">{t.dropHint}</p>
-                <div className="mt-5 flex gap-7">
-                  <TextButton onClick={() => setSheet("paste")}>{t.pasteButton}</TextButton>
+                <p className="mt-3 max-w-md text-[15px] leading-snug text-paper/70">{t.dropHint}</p>
+                <div className="mt-6 grid max-w-xl gap-x-10 gap-y-3 sm:grid-cols-2">
                   <TextButton
+                    name={t.sampleButton}
+                    hint={t.sampleHint}
                     onClick={() => {
                       onInteract();
                       void add(parseText(SAMPLE_TEXT, SAMPLE_TITLE), "text");
                     }}
-                  >
-                    {t.sampleButton}
-                  </TextButton>
+                  />
+                  <TextButton name={t.pasteButton} hint={t.pasteHint} onClick={() => setSheet("paste")} />
                 </div>
               </>
             )}
@@ -143,7 +145,8 @@ export function Home({ onOpen, onInteract }: Props) {
 
           {books.length > 0 && (
             <section className="min-w-0">
-              <h2 className="pb-3 text-[15px] text-paper/70">{t.library}</h2>
+              <h2 className="font-serif text-2xl">{t.library}</h2>
+              <p className="mt-1 pb-4 text-[15px] text-paper/70">{t.libraryHint}</p>
               <ul>
                 {books.map((book) => (
                   <BookRow key={book.id} book={book} onOpen={() => openSaved(book.id)} onDelete={() => deleteBook(book.id).then(refresh)} />
@@ -152,6 +155,10 @@ export function Home({ onOpen, onInteract }: Props) {
             </section>
           )}
         </div>
+
+        <section className="mt-12 sm:mt-4">
+          <Steps items={t.steps} row />
+        </section>
       </div>
 
       {sheet === "paste" && (
@@ -180,7 +187,7 @@ function BookRow({ book, onOpen, onDelete }: { book: BookInfo; onOpen: () => voi
       <button type="button" onClick={onOpen} className="group min-w-0 flex-1 py-3.5 text-left">
         <span className="block truncate font-serif text-xl text-paper/90 transition group-hover:text-paper">{book.title}</span>
         <span className="mt-0.5 block text-[15px] text-paper/65 tabular-nums">
-          {t.sources[book.source]}, {percent}%
+          {percent === 0 ? t.notStarted : percent === 100 ? t.allRead : `${percent}% ${t.percentRead}`}
         </span>
       </button>
       {asking ? (
@@ -194,18 +201,21 @@ function BookRow({ book, onOpen, onDelete }: { book: BookInfo; onOpen: () => voi
           {t.removeSure}
         </button>
       ) : (
-        <IconButton label={`${t.remove}: ${book.title}`} onClick={() => setAsking(true)} className="text-paper/60!">
+        <NamedButton name={t.remove} aria-label={`${t.remove}: ${book.title}`} onClick={() => setAsking(true)} className="text-paper/70!">
           <Trash2 />
-        </IconButton>
+        </NamedButton>
       )}
     </li>
   );
 }
 
-/** Ikkinchi darajali amal: tagi chizilgan yozuv. */
-function TextButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+/** Ikkinchi darajali amal: tagi chizilgan nom va uning ostida nima bo'lishi. */
+function TextButton({ name, hint, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { name: string; hint: string }) {
   return (
-    <button type="button" className="h-11 text-base text-paper/90 underline decoration-paper/35 decoration-1 underline-offset-[6px] transition hover:decoration-paper" {...props} />
+    <button type="button" className="group py-1.5 text-left" {...props}>
+      <span className="block text-base underline decoration-paper/35 decoration-1 underline-offset-[6px] transition group-hover:decoration-paper">{name}</span>
+      <span className="mt-2 block text-[15px] leading-snug text-paper/70">{hint}</span>
+    </button>
   );
 }
 

@@ -17,7 +17,9 @@ type Props = {
   /** Kitobda bo'limlar yo'q, ro'yxat foizlardan yig'ilgan. */
   generated: boolean;
   offset: number;
+  /** Kitob va bo'lim oxirigacha qolgan vaqt. */
   timeLeft: string;
+  chapterTimeLeft: string | null;
   marks: Mark[];
   percentOf: (range: Pick<TextRange, "start">) => number;
   onSelect: (offset: number) => void;
@@ -51,7 +53,7 @@ export function BookSheet(props: Props) {
   );
 }
 
-function Contents({ items, generated, offset, timeLeft, onSelect }: Props) {
+function Contents({ items, generated, offset, timeLeft, chapterTimeLeft, onSelect }: Props) {
   const { t } = useSettings();
   const currentRef = useRef<HTMLButtonElement>(null);
   const current = Math.max(0, items.findLastIndex((item) => item.offset <= offset + 1));
@@ -66,8 +68,8 @@ function Contents({ items, generated, offset, timeLeft, onSelect }: Props) {
   return (
     <>
       <p className="mb-2 text-sm text-paper/65">
-        {t.bookLeft} {timeLeft}
-        {generated && `. ${t.noContents}`}
+        {t.bookLeft} {t.about} {timeLeft}
+        {chapterTimeLeft && `, ${t.chapterLeft} ${chapterTimeLeft}`}.{generated && ` ${t.noContents}`}
       </p>
       <ol>
         {items.map((item, index) => (
