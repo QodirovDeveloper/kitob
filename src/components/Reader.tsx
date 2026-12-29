@@ -327,7 +327,7 @@ function SegmentText({ index, segment, pieces, bookmarked, opacity, warm, onLand
       {bookmarked && <Bookmark className="absolute bottom-1 -left-4 size-3 text-mist" fill="currentColor" aria-hidden="true" />}
       <Tag
         data-segment={index}
-        className={`text-pretty break-words whitespace-pre-line [text-shadow:0_1px_12px_rgb(6_8_10/0.8)] ${spacing} ${warm ? "text-[#dccfb8]" : "text-paper"}`}
+        className={`break-words whitespace-pre-line [text-shadow:0_1px_12px_rgb(6_8_10/0.8)] ${spacing} ${warm ? "text-[#dccfb8]" : "text-paper"}`}
       >
         {pieces.map((piece, i) => (
           <MarkedText key={i} piece={piece} />
